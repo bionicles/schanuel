@@ -17,8 +17,8 @@ Every result is stated in the form **yes, and …, but …**:
 * **AND** — the alternative view is also right about something real, and here is *that* proof.
 * **BUT** — here is the price the alternative pays, also proved.
 
-**105 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
-the axioms each of the 74 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
+**134 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
+the axioms each of the 95 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
 Löb and Gödel II use none at all).
 
 ## The one-paragraph answer
@@ -49,6 +49,7 @@ paradox dissolves into a gap.
 | **Flip coins?** | — | — | Some program is judged correctly on at most half the coin flips. `randomized_no_better_than_coin` |
 | **Calibrated confidence + threshold?** | Graded negation has a fixed point, ½: no paradox. `graded_neg_fixed_iff` | — | No threshold separates; the uncertain band holds both kinds; a pathology score is never exact. `score_cannot_separate` · `score_band_contains_both` · `pathology_score_imperfect` |
 | **Small error on random programs?** | **Yes.** For *any* distribution on programs and any ε > 0 a computable decider errs with probability < ε. `average_case_decider` | — | Those deciders cannot be produced by one algorithm. `no_uniform_family` |
+| **Keep growing: can a system that never stops improving outrun the theorem?** | Growth beats every fixed obstacle, and no single program is undecidable in itself. `stage_obstacle_caught_later` · `no_absolutely_undecided_program` | In the limit every program gets the right answer. `guess_converges` | A growth *rule* is itself one system: some looper is certified at no stage. `growing_deciders_miss_a_looper` |
 
 ### Gödel
 
@@ -57,6 +58,8 @@ paradox dissolves into a gap.
 | **First incompleteness theorem** | Effective + consistent + expressive ⇒ an undecidable sentence. `godel_rosser` · `godel_first_true_but_unprovable` · `provability_undecidable` | Drop any one hypothesis and the rest are satisfiable: `everythingProvable_spec` (inconsistent), `truth_complete` (not effective), `tiny_spec` (not expressive). Real complete theories: `dense_linear_orders_complete` · `algebraically_closed_fields_complete` | Inconsistent = worthless; truth = unusable (`truth_not_effective`); weak = cannot count (`tiny_not_expressive`). |
 | **Second incompleteness theorem** | A consistent system satisfying the derivability conditions cannot prove its own consistency. `lob` · `godel_second` | The proof needs only minimal implicational logic. Intuitionism is no escape. | Self-reference is load-bearing: "truth" satisfies every other hypothesis and does assert its own consistency. `truthModel_no_diagonal` |
 | **"What if zero and not are the same operator?"** | Same *symbol*: nothing breaks. `Formula.print_injective` · `godelNumber_injective` | Same *kind of thing* (type-free universe): every operator has a fixed point, so no contradiction. `Untyped.every_operator_has_fixed_point` | …and therefore such a universe cannot be two-valued. `Untyped.no_bivalence`. Same *function*: logic collapses. `boolean_algebra_collapses` |
+| **"Zero as an operator reflects, thus negates"** | True: `-x = 0 - x`, `¬` is `0 ^ ·`, and Lean defines `¬p` as `p → False`. `neg_is_zero_minus` · `zero_pow_is_bool_not` · `lean_not_is_arrow_into_false` | Three-valued logic *is* the signs −, 0, + with negation as reflection; STOP is zero. `Three.toSign_neg` · `Three.toSign_bijective` | Two-valued logic is that world with zero deleted, which is why negation has no fixed point there. `Bool.toSign_ne_zero` · `sign_neg_fixed_point_free_off_zero` |
+| **A growing theory: keep adding Gödel sentences?** | Each Gödel sentence is a theorem of the next theory. | — | If the growth is mechanical, one sentence is undecided at *every* stage. `growing_system_still_incomplete` |
 
 ## Read the explainers
 
@@ -65,6 +68,7 @@ paradox dissolves into a gap.
 * [`docs/03-godel.md`](docs/03-godel.md) — incompleteness, consistency, and the three real holes
 * [`docs/04-zero-and-not.md`](docs/04-zero-and-not.md) — "what if zero and not are the same operator?"
 * [`docs/05-honest-accounting.md`](docs/05-honest-accounting.md) — what is machine-checked, what is cited, what is speculation
+* [`docs/06-growing-systems.md`](docs/06-growing-systems.md) — does a system that keeps growing outrun Gödel?
 * [`explainer/index.html`](explainer/index.html) — a one-page visual version with an interactive decider bench (open it in a browser)
 
 ## Read the proofs
@@ -78,9 +82,11 @@ paradox dissolves into a gap.
 | [`YesAndBut/Turing/Probabilistic.lean`](YesAndBut/Turing/Probabilistic.lean) | Coins, scores, average case |
 | [`YesAndBut/Godel/Incompleteness.lean`](YesAndBut/Godel/Incompleteness.lean) | Gödel–Rosser, and the three holes |
 | [`YesAndBut/Godel/Second.lean`](YesAndBut/Godel/Second.lean) | Löb's theorem and Gödel II |
-| [`YesAndBut/Godel/ZeroAndNot.lean`](YesAndBut/Godel/ZeroAndNot.lean) | Shared symbols, type-free universes |
+| [`YesAndBut/Godel/ZeroAndNot.lean`](YesAndBut/Godel/ZeroAndNot.lean) | Shared symbols, type-free universes, zero as the mirror of negation |
 | [`YesAndBut/Godel/Escapes.lean`](YesAndBut/Godel/Escapes.lean) | Complete theories that really exist |
+| [`YesAndBut/Growing.lean`](YesAndBut/Growing.lean) | Growing deciders and growing theories |
 | [`Audit.lean`](Audit.lean) | Axiom audit of every headline theorem |
+| [`experiments/ZeroIsNot.lean`](experiments/ZeroIsNot.lean) | What Lean does if you declare `Not` to be the zero operator (not part of the library: it adds an inconsistent axiom on purpose) |
 
 ## Check it yourself
 

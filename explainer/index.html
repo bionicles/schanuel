@@ -197,9 +197,9 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
       <li><span class="stamp but">BUT</span> what the alternative costs</li>
     </ul>
     <div class="stats">
-      <span><b>105</b> theorems</span>
+      <span><b>134</b> theorems</span>
       <span><b>0</b> uses of sorry</span>
-      <span><b>74</b> headline results audited for axioms</span>
+      <span><b>95</b> headline results audited for axioms</span>
       <span>Lean <b>4.37</b> with Mathlib</span>
     </div>
   </div>
@@ -351,6 +351,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
         <div class="cell but"><span class="stamp but">BUT</span><p>Those deciders exist one ε at a time. No single algorithm produces a decider that is right on all programs up to size k, for each k.</p><div class="thms"><span class="thm">no_uniform_family</span></div></div>
       </div>
     </div>
+
+    <div class="entry">
+      <h3>Keep growing, so the decider stays one step ahead of every inverter?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Growth beats every fixed obstacle. The program that defeats the budget-k decider is decided correctly by a larger budget. No single program is undecidable in itself: for each one, some decider that never lies commits to an answer.</p><div class="thms"><span class="thm">stage_obstacle_caught_later</span><span class="thm">no_absolutely_undecided_program</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>In the limit the growing decider is right about every program, and there is no last stage. This is how knowledge does accumulate.</p><div class="thms"><span class="thm">guess_converges</span><span class="thm">no_best_decider</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>A rule for growing is itself one program. Take any sequence of never-lying deciders produced by a single algorithm: some program loops forever and is certified as looping at no stage. The inverter shows no stage is final. It does not show the process escapes.</p><div class="thms"><span class="thm">growing_deciders_miss_a_looper</span></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -376,13 +385,22 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
         <div class="cell but"><span class="stamp but">BUT</span><p>Self-reference carries the load. Read “provable” as “true” and every other hypothesis holds, the system is consistent, and it asserts its own consistency. Only the self-referential sentence is missing.</p><div class="thms"><span class="thm">truthModel_no_diagonal</span><span class="thm">truthModel_proves_con</span></div></div>
       </div>
     </div>
+
+    <div class="entry">
+      <h3>Keep adding the missing sentence as a new axiom, forever?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Each undecided sentence can be settled by the next, larger theory. The theorems say every system has a sentence it cannot settle. They never say some sentence can be settled by no system.</p></div>
+        <div class="cell none"><span class="stamp none">AND</span><p>Turing studied this in 1939, growing a theory along the infinite ordinals. Every true “this program never halts” becomes provable somewhere along such a path (Turing 1939, Feferman 1962; cited, not formalised here).</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>If a machine can follow the growth, the whole growing chain is one effective system, and one sentence stays undecided at every stage. Along Turing’s ordinals, choosing the right path is as hard as the original problem. Growth escapes only when something non-mechanical steers it.</p><div class="thms"><span class="thm">growing_system_still_incomplete</span></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="zero-and-not">
   <div class="wrap">
     <h2>What if zero and not are the same operator?</h2>
-    <div class="prose"><p>Gödel’s proof gives every symbol a number: one for 0, another for ¬. Suppose that separation is our bookkeeping and nature does not respect it. “The same operator” can mean three things, and each one is a theorem.</p></div>
+    <div class="prose"><p>Gödel’s proof gives every symbol a number: one for 0, another for ¬. Suppose that separation is our bookkeeping and nature does not respect it. “The same operator” can mean four things, and each one is a theorem. On the fourth, the hunch is correct.</p></div>
 
     <div class="entry">
       <h3>The same symbol</h3>
@@ -410,6 +428,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
         <div class="cell but"><span class="stamp but">BUT</span><p>Such a universe cannot be two-valued. If it has true, false and an operator swapping them, it has a third value that is neither. Merging the kinds does not refute Gödel and Turing. It derives them from the other side.</p><div class="thms"><span class="thm">Untyped.no_bivalence</span></div></div>
       </div>
     </div>
+
+    <div class="entry">
+      <h3>Zero is the mirror</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Zero as an operator does negate. Negating a number is subtracting it from zero. On truth values 0 and 1, “not” is zero raised to that power. Lean itself defines ¬p as “p implies False”, a map into the type with zero elements, and the proof that these agree is one word.</p><div class="thms"><span class="thm">neg_is_zero_minus</span><span class="thm">zero_pow_is_bool_not</span><span class="thm">lean_not_is_arrow_into_false</span><span class="thm">card_arrow_into_empty</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Three-valued logic is exactly the world of signs −, 0, +, with negation as reflection through zero. The third verdict, STOP, is zero: the one point the mirror leaves in place.</p><div class="thms"><span class="thm">Three.toSign_neg</span><span class="thm">Three.toSign_bijective</span><span class="thm">int_neg_fixed_iff</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Two-valued logic is that world with zero deleted. True is +, false is −, and nothing sits on the mirror, so negation has no fixed point and the diagonal bites. Zero as a multiplier has a fixed point; zero as a base, which is negation, has none. Tell Lean that “not” is the constant-false operator and it proves every statement, 1 = 2 included.</p><div class="thms"><span class="thm">Bool.toSign_ne_zero</span><span class="thm">sign_neg_fixed_point_free_off_zero</span><span class="thm">zero_pow_ne_zero_mul</span><span class="thm">everything_follows_if_not_is_const_false</span></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -426,6 +453,7 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
           <tr><td>a halt / loop / STOP decider that never lies</td><td>a consistent theory</td></tr>
           <tr><td>must say STOP on a halting and a looping program</td><td>has a sentence it can neither prove nor refute</td></tr>
           <tr><td>can always be improved, with no best one</td><td>can always add its Gödel sentence as an axiom, and then has a new one</td></tr>
+          <tr><td>a rule for improving it still leaves one looping program uncertified at every stage</td><td>a rule for adding axioms still leaves one sentence undecided at every stage</td></tr>
           <tr><td>the programs it gets wrong form an undecidable set</td><td>the theorems form an undecidable set</td></tr>
           <tr><td>halting can be confirmed, looping cannot</td><td>theorems can be listed, non-theorems cannot</td></tr>
         </tbody>
@@ -453,6 +481,7 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
           <li>The reals with + and × are complete and decidable (Tarski 1951).</li>
           <li>The reals with exp are decidable if Schanuel’s conjecture holds (Macintyre and Wilkie 1996).</li>
           <li>The spectral gap of a quantum many-body system is undecidable (Cubitt, Perez-Garcia and Wolf 2015).</li>
+          <li>Theories grown along the ordinals prove every true “never halts” statement, but only along the right path (Turing 1939, Feferman 1962).</li>
         </ul>
       </div>
       <div class="note">

@@ -6,11 +6,11 @@ repository proves from what it assumes, cites, or merely suggests.
 ## Machine-checked
 
 Every `theorem` in `YesAndBut/` is checked by Lean 4 against Mathlib. There is no `sorry`, no
-custom axiom. `Audit.lean` prints the axioms behind each of the 74 headline theorems:
+custom axiom. `Audit.lean` prints the axioms behind each of the 95 headline theorems:
 
 | Axioms used | Theorems |
 |---|---|
-| **none** | `lawvere`, `cantor_prop`, `no_inverter`, `prop_not_fixed_point_free`, `fixed_point_free_ne_const`, `lob`, `godel_second`, `godel_sentence_unprovable`, `godel_sentence_unrefutable`, `truthModel_no_diagonal`, `Untyped.every_operator_has_fixed_point`, `Untyped.no_bivalence` |
+| **none** | `lawvere`, `cantor_prop`, `no_inverter`, `prop_not_fixed_point_free`, `fixed_point_free_ne_const`, `lob`, `godel_second`, `godel_sentence_unprovable`, `godel_sentence_unrefutable`, `truthModel_no_diagonal`, `Untyped.every_operator_has_fixed_point`, `Untyped.no_bivalence`, `sign_neg_fixed_iff`, `Three.toSign_neg`, `Three.toSign_bijective`, `Bool.toSign_ne_zero`, `lean_not_is_arrow_into_false`, `not_ne_const_false`, `everything_follows_if_not_is_const_false`, `negation_named_zero_fixed_point_free` |
 | `propext` only | the three- and four-valued tables, unique readability |
 | up to `propext`, `Classical.choice`, `Quot.sound` | everything else, including all computability results |
 
@@ -52,6 +52,7 @@ These are published theorems, used in the explainers to place the formal results
 * The real exponential field is o-minimal (Wilkie 1996) and decidable assuming Schanuel's
   conjecture (Macintyre–Wilkie 1996).
 * Rogers' theorem that acceptable numberings are computably isomorphic.
+* Turing's and Feferman's results on progressions of theories along the ordinals (1939, 1962).
 * Generic-case and average-case results on halting (Hamkins–Miasnikov 2006;
   Köhler–Schindelhauer–Ziegler 2005).
 * Logics without contraction tolerate naive self-reference.
@@ -74,6 +75,7 @@ gives.
 | Deny this | What you get |
 |---|---|
 | deciders must be algorithms | an oracle decides halting — and has its own halting problem (`no_inverter`) |
+| the system must be fixed | each obstacle is beaten by a later stage (`stage_obstacle_caught_later`) — but a growth *rule* is again one system (`growing_system_still_incomplete`) |
 | a decider must commit on every input | sound three-valued deciders (`fuel_sound`) |
 | a decider must always be right | error below any ε on any distribution (`average_case_decider`) |
 | a decider must answer once and for all | correct in the limit (`guess_converges`) |

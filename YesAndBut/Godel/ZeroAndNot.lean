@@ -30,12 +30,31 @@ contradiction. *BUT:* for the same reason such a universe **cannot be two-valued
 necessarily a value that is neither true nor false (`Untyped.no_bivalence`). The fixed point of
 `not` is the computation that never returns. Type-free worlds don't refute Gödel and Turing; they
 are where the third value comes from.
+
+**Reading 4 — zero *is the mirror*.** "Zero as an operator reflects, thus negates."
+*YES, and this one is simply true:* arithmetic negation is `x ↦ 0 - x`, reflection through zero
+(`neg_is_zero_minus`), and zero is exactly the point the reflection leaves fixed
+(`int_neg_fixed_iff`). Logical negation is `0 ^ ·`, the is-zero test (`zero_pow_is_bool_not`),
+and in Lean `¬p` is *by definition* `p → False`, a function into the empty type — the type
+with zero elements (`lean_not_is_arrow_into_false`, `card_arrow_into_empty`). Negation is built
+out of zero. Gödel's arithmetisation relies on this; it is not thrown off by it
+(`zero_pow_primrec`).
+*AND:* three-valued logic **is** the world of signs `-, 0, +` with negation as reflection
+(`Three.toSign_neg`, `Three.toSign_bijective`); the third value, STOP, is zero.
+*BUT:* two-valued logic is that same world **with zero deleted** (`Bool.toSign_ne_zero`), and
+deleting the mirror point is precisely what removes the fixed point
+(`sign_neg_fixed_point_free_off_zero`). So the separation of "zero" from "not" is not a human
+mistake that hides a loophole. It is the two-valued assumption itself — and Gödel and Turing
+are what that assumption costs.
 -/
 module
 
 public import YesAndBut.Diagonal
 public import Mathlib.Logic.Encodable.Basic
 public import Mathlib.Logic.Equiv.List
+public import Mathlib.Basic.Sign.Defs
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Computability.Primrec.Basic
 
 @[expose] public section
 
@@ -216,4 +235,160 @@ theorem no_bivalence (not tt ff : U) (h1 : W.app not tt = ff) (h2 : W.app not ff
 end Untyped
 
 end ZeroAndNot
+
+/-! ## Reading 4: zero is the mirror
+
+"Zero as an operator reflects, thus negates." Three precise senses in which that is true, then
+the one sense in which zero and not still differ. -/
+
+/-! ### (a) Arithmetic: negation is reflection through zero -/
+
+/-- Negating a number is subtracting it from zero: `-x = 0 - x`. Zero, used as an operator,
+*is* negation. -/
+theorem neg_is_zero_minus (x : ℤ) : -x = 0 - x := (zero_sub x).symm
+
+/-- ...and zero is exactly the point that reflection leaves fixed. Not is the motion; zero is
+the axis. -/
+theorem int_neg_fixed_iff (x : ℤ) : -x = x ↔ x = 0 := by omega
+
+/-- The same in the three-element world of signs `-`, `0`, `+`. -/
+theorem sign_neg_fixed_iff (s : SignType) : -s = s ↔ s = 0 := by
+  cases s <;> decide
+
+/-- **Delete zero and the fixed point is gone.** Among the non-zero signs, negation never
+returns its input. -/
+theorem sign_neg_fixed_point_free_off_zero (s : SignType) (hs : s ≠ 0) : -s ≠ s :=
+  fun h => hs ((sign_neg_fixed_iff s).1 h)
+
+/-- Three-valued logic, read as signs: yes is `+`, no is `-`, unknown is `0`. -/
+def Three.toSign : Three → SignType
+  | .yes => 1
+  | .no => -1
+  | .unknown => 0
+
+/-- Three-valued negation **is** reflection through zero. -/
+theorem Three.toSign_neg (x : Three) : (Three.neg x).toSign = -x.toSign := by
+  cases x <;> decide
+
+/-- The translation loses nothing: three-valued logic and the world of signs are the same
+structure. -/
+theorem Three.toSign_bijective : Function.Bijective Three.toSign := by
+  constructor
+  · intro a b h
+    cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
+  · intro s
+    cases s
+    · exact ⟨.unknown, rfl⟩
+    · exact ⟨.no, rfl⟩
+    · exact ⟨.yes, rfl⟩
+
+/-- The third value — "unknown", STOP — is zero. -/
+theorem Three.toSign_eq_zero_iff (x : Three) : x.toSign = 0 ↔ x = .unknown := by
+  cases x <;> decide
+
+/-- Two-valued logic, read as signs: true is `+`, false is `-`. -/
+def _root_.Bool.toSign : Bool → SignType
+  | true => 1
+  | false => -1
+
+/-- Boolean negation is the same reflection... -/
+theorem Bool.toSign_not (b : Bool) : (!b).toSign = -b.toSign := by
+  cases b <;> decide
+
+/-- ...but **two-valued logic is the world of signs with zero deleted.** No boolean sits on the
+mirror. That, and nothing else, is why boolean negation has no fixed point — and why the
+diagonal argument produces a contradiction instead of landing harmlessly on zero. -/
+theorem Bool.toSign_ne_zero (b : Bool) : b.toSign ≠ 0 := by
+  cases b <;> decide
+
+/-! ### (b) Logic as arithmetic: negation is `0 ^ ·`, the is-zero test -/
+
+/-- Raising zero to a power tests for zero: `0 ^ n` is `1` if `n = 0` and `0` otherwise. -/
+theorem zero_pow_isZero (n : ℕ) : 0 ^ n = if n = 0 then 1 else 0 := by
+  cases n <;> simp
+
+/-- On the truth values `0` and `1`, "zero to the power" **is** logical negation. -/
+theorem zero_pow_is_bool_not (b : Bool) : 0 ^ b.toNat = (!b).toNat := by
+  cases b <;> rfl
+
+/-- "Reflects": applied twice it does not return the original number, it flattens it to a truth
+value — `0` stays `0`, everything else becomes `1`. (Double negation is a reflection onto the
+two truth values.) -/
+theorem zero_pow_twice (n : ℕ) : 0 ^ (0 ^ n) = if n = 0 then 0 else 1 := by
+  cases n <;> simp
+
+/-- Applied three times it equals applying it once: `¬¬¬ = ¬`. -/
+theorem zero_pow_thrice (n : ℕ) : 0 ^ (0 ^ (0 ^ n)) = 0 ^ n := by
+  cases n <;> simp
+
+/-- The same law for propositions, with no excluded middle. -/
+theorem not_thrice (p : Prop) : ¬¬¬p ↔ ¬p :=
+  ⟨fun h hp => h fun hnp => hnp hp, fun h hnn => hnn h⟩
+
+/-- **Gödel's arithmetisation uses exactly this.** The is-zero test is a primitive recursive
+function, so "not" is available *inside* arithmetic as an operation on numbers. The numbering
+is not thrown off by zero doubling as negation; it is how negation gets numbered at all. -/
+theorem zero_pow_primrec : Primrec fun n : ℕ => 0 ^ n :=
+  (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const 0)) (Primrec.const 1)
+    (Primrec.const 0)).of_eq fun n => (zero_pow_isZero n).symm
+
+/-! ### (c) Lean's own foundations: `¬p` is a function into the type with zero elements -/
+
+/-- In Lean, `¬p` is *by definition* `p → False`: "from `p` you could reach the impossible".
+The proof is `rfl` — there is nothing to prove; this is what negation is. -/
+theorem lean_not_is_arrow_into_false (p : Prop) : (¬p) = (p → False) := rfl
+
+/-- Counting makes the same point: the number of functions from `A` into the empty type is
+`0 ^ |A|` — one if `A` is empty, none otherwise. Negation of a type is zero raised to it. -/
+theorem card_arrow_into_empty (A : Type) [Fintype A] [DecidableEq A] :
+    Fintype.card (A → Empty) = 0 ^ Fintype.card A := by
+  rw [Fintype.card_fun, Fintype.card_empty]
+
+/-! ### (d) BUT: negation still has no fixed point, so nothing collapses
+
+Zero can act on a number in two ways. As a *multiplier* it annihilates; as a *base* it negates.
+Only the first has a fixed point. -/
+
+/-- Zero as multiplier: `0 * x`. It has a fixed point, `0`. -/
+theorem zero_mul_fixed_point : (0 : ℕ) * 0 = 0 := rfl
+
+/-- Zero as base: `0 ^ x`. **It has no fixed point.** `0 ^ 0 = 1 ≠ 0`, and `0 ^ n = 0 ≠ n` for
+every other `n`. Building negation out of zero does not give negation a fixed point. -/
+theorem zero_pow_fixed_point_free (n : ℕ) : 0 ^ n ≠ n := by
+  cases n <;> simp
+
+/-- So the two zero-operators are different functions. "Zero annihilates" and "zero negates"
+are both true; they are not the same operation. -/
+theorem zero_pow_ne_zero_mul : (fun n : ℕ => 0 ^ n) ≠ fun n => 0 * n := fun h => by
+  have := congrFun h 0
+  simp at this
+
+/-- **What Lean does if you tell it "not is the constant-zero operator".** It does not refuse;
+it derives a contradiction. `Not` cannot equal the operator that sends everything to `False`,
+because `¬False` is true. -/
+theorem not_ne_const_false : Not ≠ fun _ : Prop => False := fun h =>
+  have h' : (¬False) = False := congrFun h False
+  h'.mp not_false
+
+/-- ...and therefore, *assuming* the identification, every proposition whatsoever becomes
+provable. This is hole 1 (inconsistency), reached by a different door. -/
+theorem everything_follows_if_not_is_const_false (h : Not = fun _ : Prop => False) (P : Prop) :
+    P :=
+  absurd h not_ne_const_false
+
+section Renaming
+
+/-- Lean will happily let you *call* negation `0`. Names are free. -/
+local instance : Zero (Prop → Prop) := ⟨Not⟩
+
+/-- With that name in force, `0 p` simply means `¬p`... -/
+theorem negation_named_zero (p : Prop) : (0 : Prop → Prop) p ↔ ¬p := Iff.rfl
+
+/-- ...and the operator now called `0` still has no fixed point. Renaming changes the ink, not
+the theorem: Lawvere, Gödel and Turing go through word for word. -/
+theorem negation_named_zero_fixed_point_free (p : Prop) : ¬ ((0 : Prop → Prop) p ↔ p) :=
+  prop_not_fixed_point_free p
+
+end Renaming
+
 end YesAndBut

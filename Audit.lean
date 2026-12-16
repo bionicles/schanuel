@@ -102,3 +102,28 @@ open YesAndBut
 -- Escapes
 #print axioms dense_linear_orders_complete
 #print axioms algebraically_closed_fields_complete
+
+-- Zero is the mirror
+#print axioms neg_is_zero_minus
+#print axioms int_neg_fixed_iff
+#print axioms sign_neg_fixed_iff
+#print axioms sign_neg_fixed_point_free_off_zero
+#print axioms Three.toSign_neg
+#print axioms Three.toSign_bijective
+#print axioms Bool.toSign_ne_zero
+#print axioms zero_pow_is_bool_not
+#print axioms zero_pow_thrice
+#print axioms zero_pow_primrec
+#print axioms lean_not_is_arrow_into_false
+#print axioms card_arrow_into_empty
+#print axioms zero_pow_fixed_point_free
+#print axioms not_ne_const_false
+#print axioms everything_follows_if_not_is_const_false
+#print axioms negation_named_zero_fixed_point_free
+
+-- Growing systems
+#print axioms stage_obstacle_caught_later
+#print axioms no_absolutely_undecided_program
+#print axioms growing_deciders_miss_a_looper
+#print axioms re_exists_nat
+#print axioms FormalSystem.growing_system_still_incomplete
