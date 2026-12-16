@@ -22,8 +22,12 @@ to wriggle out:
 is wrong is itself undecidable (`wrong_set_undecidable`), and none of this depends on how
 programs are numbered (`exists_program_with_undecidable_halting_set`).
 -/
-import Mathlib.Computability.Halting
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mathlib.Computability.Halting
+public import Mathlib.Data.Fintype.Prod
+
+@[expose] public section
 
 open Nat.Partrec (Code)
 open Nat.Partrec.Code

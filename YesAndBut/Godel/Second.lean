@@ -27,7 +27,11 @@ assert its own consistency. What fails is exactly the diagonal lemma (`truthMode
 — truth cannot be expressed inside the language (Tarski). Self-reference is the load-bearing
 wall.
 -/
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
+
+@[expose] public section
 
 namespace YesAndBut
 

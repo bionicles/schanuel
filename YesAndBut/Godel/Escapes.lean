@@ -30,8 +30,12 @@ function too many and the integers become definable — in the reals with `sin`,
 solutions of `sin (π·x) = 0` — and incompleteness is back in full. A continuous universe is not
 automatically a Gödel-free one: what matters is whether it can *count*.
 -/
-import Mathlib.ModelTheory.Order
-import Mathlib.ModelTheory.Algebra.Field.IsAlgClosed
+module
+
+public import Mathlib.ModelTheory.Order
+public import Mathlib.ModelTheory.Algebra.Field.IsAlgClosed
+
+@[expose] public section
 
 namespace YesAndBut
 

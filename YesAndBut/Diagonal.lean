@@ -27,12 +27,16 @@ This file proves the engine, and then asks **where that fact is true and where i
 That table is the precise sense in which "more than two outputs" escapes the *contradiction*.
 The other files show what the escape costs.
 -/
-import Mathlib.Data.Part
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Data.Part
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 namespace YesAndBut
 

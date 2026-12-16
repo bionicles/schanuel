@@ -26,8 +26,12 @@ and there is an infinite ladder of better and better ones (`no_best_decider`,
 The slogan: *the number of outputs was never the problem. Being required to commit on every
 input was.* A third output buys consistency at the price of completeness — Gödel's trade.
 -/
-import YesAndBut.Turing.Classic
-import Mathlib.Data.Fintype.Option
+module
+
+public import YesAndBut.Turing.Classic
+public import Mathlib.Data.Fintype.Option
+
+@[expose] public section
 
 open Nat.Partrec (Code)
 open Nat.Partrec.Code

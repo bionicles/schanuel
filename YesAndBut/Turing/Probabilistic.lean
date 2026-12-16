@@ -28,8 +28,12 @@ and **every** `ε > 0` there is a computable yes/no decider whose probability of
 computable family that is correct on all programs up to size `k`, for every `k`
 (`no_uniform_family`). You can be 99.99% right; you cannot *compute your way* to 100%.
 -/
-import YesAndBut.Turing.ManyValued
-import Mathlib.Probability.ProbabilityMassFunction.Basic
+module
+
+public import YesAndBut.Turing.ManyValued
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+
+@[expose] public section
 
 open Nat.Partrec (Code)
 open Nat.Partrec.Code

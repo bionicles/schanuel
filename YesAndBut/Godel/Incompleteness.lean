@@ -30,7 +30,11 @@ genuine "holes", and each one costs something.
 half of his paper. Here it is a hypothesis. (It has been machine-checked elsewhere, e.g. in the
 Lean `Foundation` project.)
 -/
-import YesAndBut.Turing.Classic
+module
+
+public import YesAndBut.Turing.Classic
+
+@[expose] public section
 
 open Nat.Partrec (Code)
 open Nat.Partrec.Code
@@ -101,7 +105,7 @@ theorem godel_first_true_but_unprovable (hE : T.Effective) (neverHalts : Code �
 /-- **Two sets no algorithm can separate.** No computable yes/no test says `true` on every
 program that outputs `0` and `false` on every program that outputs `1`. (It may say anything on
 the others — that freedom does not help.) -/
-theorem recursively_inseparable (f : Code → Bool) (hf : Computable f) :
+theorem _root_.YesAndBut.recursively_inseparable (f : Code → Bool) (hf : Computable f) :
     ¬ ((∀ c : Code, c.eval 0 = Part.some 0 → f c = true) ∧
        (∀ c : Code, c.eval 0 = Part.some 1 → f c = false)) := by
   rintro ⟨h0, h1⟩

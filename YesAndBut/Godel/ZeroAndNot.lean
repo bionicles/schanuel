@@ -31,9 +31,13 @@ necessarily a value that is neither true nor false (`Untyped.no_bivalence`). The
 `not` is the computation that never returns. Type-free worlds don't refute Gödel and Turing; they
 are where the third value comes from.
 -/
-import YesAndBut.Diagonal
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Logic.Equiv.List
+module
+
+public import YesAndBut.Diagonal
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Logic.Equiv.List
+
+@[expose] public section
 
 namespace YesAndBut
 namespace ZeroAndNot

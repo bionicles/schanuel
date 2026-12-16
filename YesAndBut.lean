@@ -15,12 +15,14 @@ Read in this order:
 
 `Audit` prints the axioms every headline theorem depends on.
 -/
-import YesAndBut.Diagonal
-import YesAndBut.Turing.Classic
-import YesAndBut.Turing.ManyValued
-import YesAndBut.Turing.Total
-import YesAndBut.Turing.Probabilistic
-import YesAndBut.Godel.Incompleteness
-import YesAndBut.Godel.Second
-import YesAndBut.Godel.ZeroAndNot
-import YesAndBut.Godel.Escapes
+module
+
+public import YesAndBut.Diagonal
+public import YesAndBut.Turing.Classic
+public import YesAndBut.Turing.ManyValued
+public import YesAndBut.Turing.Total
+public import YesAndBut.Turing.Probabilistic
+public import YesAndBut.Godel.Incompleteness
+public import YesAndBut.Godel.Second
+public import YesAndBut.Godel.ZeroAndNot
+public import YesAndBut.Godel.Escapes
