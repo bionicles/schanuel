@@ -65,6 +65,7 @@ paradox dissolves into a gap.
 * [`docs/03-godel.md`](docs/03-godel.md) — incompleteness, consistency, and the three real holes
 * [`docs/04-zero-and-not.md`](docs/04-zero-and-not.md) — "what if zero and not are the same operator?"
 * [`docs/05-honest-accounting.md`](docs/05-honest-accounting.md) — what is machine-checked, what is cited, what is speculation
+* [`explainer/index.html`](explainer/index.html) — a one-page visual version with an interactive decider bench (open it in a browser)
 
 ## Read the proofs
 

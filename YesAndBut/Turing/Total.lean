@@ -15,8 +15,8 @@ function (`total_language_misses_a_function`). Nothing pathological about the mi
 it is the diagonal "run the `n`-th program on `n` and add one", which halts on every input.
 
 You cannot have all three of: (1) every admitted program halts, (2) admission is checkable,
-(3) every always-halting program is admitted. That is the same trilemma as
-sound / effective / complete.
+(3) every always-halting computable function has an admitted program. That is the same
+trilemma as sound / effective / complete.
 -/
 module
 

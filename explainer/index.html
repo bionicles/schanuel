@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yes and but for Gödel and Turing</title>
+<meta name="claude:search" content="An explainer of Gödel's incompleteness theorems and Turing's halting problem, organised as a ledger of yes, and, but verdicts backed by machine-checked Lean 4 proofs. Readers adjust a step budget and switch between a two-output and a three-output halting decider to see where each one fails or abstains. Covers three-valued and four-valued deciders, force-stopping, probabilistic deciders, and whether zero and not could be the same operator. Looks like a printed proof docket with green, blue and red verdict stamps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a proof docket. One column of prose, and under each question a three-cell
+   ledger row stamped YES / AND / BUT. The three inks are the only strong colour. */
+:root {
+  --paper: #f3f5f0;
+  --card: #fbfcf9;
+  --ink: #15211c;
+  --muted: #56635c;
+  --rule: #d3d9d1;
+  --yes: #1b7449;
+  --and: #2354a4;
+  --but: #bd3b27;
+  --wash-yes: #e3f1e8;
+  --wash-and: #e4ebf7;
+  --wash-but: #f8e6e1;
+  --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0f1513;
+    --card: #161e1b;
+    --ink: #e5ebe6;
+    --muted: #93a199;
+    --rule: #28332e;
+    --yes: #5fc592;
+    --and: #84adf3;
+    --but: #f28570;
+    --wash-yes: #14291f;
+    --wash-and: #17233a;
+    --wash-but: #33190f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f1513;
+  --card: #161e1b;
+  --ink: #e5ebe6;
+  --muted: #93a199;
+  --rule: #28332e;
+  --yes: #5fc592;
+  --and: #84adf3;
+  --but: #f28570;
+  --wash-yes: #14291f;
+  --wash-and: #17233a;
+  --wash-but: #33190f;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+.prose { max-width: 66ch; }
+p { margin: 0 0 1em; }
+a { color: var(--and); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--and); outline-offset: 3px; }
+
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.05; margin: 0; }
+h1 { font-size: clamp(3rem, 9vw, 6.2rem); font-weight: 800; letter-spacing: -0.035em; }
+h1 .y { color: var(--yes); } h1 .a { color: var(--and); } h1 .b { color: var(--but); }
+h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5em; }
+h3 { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 1.1rem;
+}
+code, .thm { font-family: var(--mono); font-size: 0.8em; }
+.thm {
+  display: inline-block; padding: 1px 7px; margin: 2px 4px 2px 0; border: 1px solid var(--rule);
+  border-radius: 4px; background: var(--paper); color: var(--ink); white-space: nowrap;
+}
+
+header { padding: 68px 0 34px; }
+.lede { font-size: 1.24rem; line-height: 1.5; margin-top: 1.3rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: baseline; gap: 10px; font-size: 1rem; }
+.stamp {
+  font-family: var(--display); font-weight: 800; font-size: 0.82rem; letter-spacing: 0.09em;
+  padding: 2px 9px 1px; border: 2px solid currentColor; border-radius: 3px; line-height: 1.35;
+  display: inline-block; white-space: nowrap;
+}
+.stamp.yes { color: var(--yes); } .stamp.and { color: var(--and); } .stamp.but { color: var(--but); }
+.stamp.none { color: var(--muted); border-style: dashed; }
+.stats {
+  display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 2rem; padding-top: 1.1rem;
+  border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 0.86rem; color: var(--muted);
+}
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+section { padding: 46px 0; border-top: 1px solid var(--rule); }
+
+/* ---------- bench ---------- */
+.bench { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 22px; margin-top: 1.4rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: flex-end; margin-bottom: 18px; }
+.control { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.control > span, .control > label { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.seg button {
+  font-family: var(--display); font-weight: 700; font-size: 0.98rem; padding: 8px 16px; border: 0;
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.budget { display: flex; align-items: center; gap: 14px; }
+.budget input { width: min(320px, 56vw); accent-color: var(--ink); }
+.budget output { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 8.5ch; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th {
+  font-family: var(--mono); font-weight: 400; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); white-space: nowrap;
+}
+td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 0.98rem; }
+tr:last-child td { border-bottom: 0; }
+.bench td:first-child { min-width: 230px; }
+.pname { font-family: var(--display); font-weight: 700; }
+.pdesc { color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
+.truth { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mark { font-family: var(--mono); font-size: 0.84rem; white-space: nowrap; }
+.mark.right { color: var(--yes); } .mark.wrong { color: var(--but); font-weight: 600; } .mark.silent { color: var(--and); } .mark.open { color: var(--muted); }
+tr.wrong td { background: var(--wash-but); }
+tr.wrong td:first-child { box-shadow: inset 4px 0 0 var(--but); padding-left: 12px; }
+tr.silent td:first-child { box-shadow: inset 4px 0 0 var(--and); padding-left: 12px; }
+tr.right td:first-child, tr.open td:first-child { padding-left: 12px; }
+.readout {
+  margin-top: 18px; padding: 14px 16px; border-radius: 6px; font-size: 1rem; line-height: 1.45;
+  border-left: 5px solid var(--ink); background: var(--paper);
+}
+.readout.bad { border-left-color: var(--but); } .readout.ok { border-left-color: var(--and); }
+.readout strong { font-family: var(--display); font-weight: 700; }
+
+/* ---------- ledger ---------- */
+.entry { margin-top: 30px; }
+.entry > h3 { margin-bottom: 12px; }
+.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cell { background: var(--card); border: 1px solid var(--rule); border-top-width: 4px; border-radius: 6px; padding: 14px 16px 12px; min-width: 0; }
+.cell.yes { border-top-color: var(--yes); } .cell.and { border-top-color: var(--and); } .cell.but { border-top-color: var(--but); }
+.cell.none { border-top-color: var(--rule); color: var(--muted); }
+.cell p { font-size: 0.97rem; line-height: 1.45; margin: 8px 0 8px; }
+.cell .thms { line-height: 1.9; overflow-wrap: anywhere; }
+.cell .thm { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
+
+.fixed td:nth-child(2) { font-family: var(--display); font-weight: 700; }
+.fixed tr.nofp td:nth-child(2) { color: var(--but); }
+.fixed tr.fp td:nth-child(2) { color: var(--yes); }
+.twin td { width: 50%; }
+.twin td:first-child { border-right: 1px solid var(--rule); padding-right: 16px; }
+.twin td:last-child { padding-left: 16px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 1.2rem; }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+.note { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; }
+.note h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.note p, .note li { font-size: 0.96rem; line-height: 1.45; }
+.note ul { margin: 0; padding-left: 1.1em; }
+pre {
+  font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; background: var(--card); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 14px 16px; overflow-x: auto; margin: 1rem 0 0;
+}
+footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+@media (prefers-reduced-motion: no-preference) { tr td { transition: background-color 0.18s ease; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Gödel and Turing · machine-checked in Lean 4</p>
+    <h1><span class="y">Yes,</span> <span class="a">and&nbsp;…,</span> <span class="b">but&nbsp;…</span></h1>
+    <div class="prose">
+      <p class="lede">Turing proved that no program can decide, yes or no, whether every program halts. Gödel proved that no consistent formal system for arithmetic settles every sentence, or proves its own consistency. This page proves both. Then it changes the rules to look for a way out: a third output, a fourth, a kill switch, dice, a universe where zero and not are the same thing.</p>
+      <p>Each attempt gets three verdicts.</p>
+    </div>
+    <ul class="legend">
+      <li><span class="stamp yes">YES</span> the classical theorem holds</li>
+      <li><span class="stamp and">AND</span> the alternative gets something real</li>
+      <li><span class="stamp but">BUT</span> what the alternative costs</li>
+    </ul>
+    <div class="stats">
+      <span><b>105</b> theorems</span>
+      <span><b>0</b> uses of sorry</span>
+      <span><b>74</b> headline results audited for axioms</span>
+      <span>Lean <b>4.37</b> with Mathlib</span>
+    </div>
+  </div>
+</header>
+
+<section id="bench">
+  <div class="wrap">
+    <h2>Try to decide these programs</h2>
+    <div class="prose">
+      <p>This decider runs each program for a budget of <em>k</em> steps. If the program finishes in time, the decider says HALTS, and it is right. If the budget runs out, the decider has to say something. Choose what.</p>
+    </div>
+
+    <div class="bench">
+      <div class="controls">
+        <div class="control">
+          <span id="mode-label">When the budget runs out, say</span>
+          <div class="seg" role="group" aria-labelledby="mode-label">
+            <button type="button" id="mode-two" aria-pressed="true">LOOPS · two outputs</button>
+            <button type="button" id="mode-three" aria-pressed="false">STOP · three outputs</button>
+          </div>
+        </div>
+        <div class="control">
+          <label for="budget">Budget</label>
+          <div class="budget">
+            <input type="range" id="budget" min="0" max="60" step="1" value="24">
+            <output id="budget-out" for="budget">251 steps</output>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Program</th><th>What it really does</th><th>Decider says</th><th>Result</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="readout" id="readout" aria-live="polite"></div>
+    </div>
+
+    <div class="prose" style="margin-top:1.6rem">
+      <p>Move the budget up and the slow programs get recognised one by one. The inverter never does. It asks this very decider about itself, then does the opposite of a definite answer, so it always finishes two steps after the budget runs out.</p>
+      <p>With two outputs the decider is <strong>wrong</strong> somewhere, at every budget. With three outputs it is <strong>never wrong</strong>, and STOP always lands on at least one program that halts and one that loops. Both facts hold for every computable decider, including ones far smarter than a timer.</p>
+      <p><span class="thm">turing_diagonal</span><span class="thm">fuel_sound</span><span class="thm">must_stop_a_halter</span><span class="thm">must_stop_a_looper</span><span class="thm">no_computable_runtime_bound</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="fixed-point">
+  <div class="wrap">
+    <h2>Why a third output changes anything</h2>
+    <div class="prose">
+      <p>Cantor, Russell, Gödel, Tarski and Turing all use one argument. Lawvere stated it in 1969: if a collection can name every yes/no property of its own members, then every operation on the answers has a fixed point. Negation has no fixed point, since no yes/no answer equals its own opposite. So the naming is impossible.</p>
+      <p>That puts the whole weight on one fact, and the fact depends on how many answers there are.</p>
+    </div>
+    <div class="scroll" style="margin-top:1.2rem">
+      <table class="fixed">
+        <thead><tr><th>Possible answers</th><th>Fixed point of “not”</th><th>What lives there</th><th>Lean</th></tr></thead>
+        <tbody>
+          <tr class="nofp"><td>true, false</td><td>none</td><td>the yes/no decider; classical and intuitionistic logic</td><td><span class="thm">prop_not_fixed_point_free</span></td></tr>
+          <tr class="fp"><td>yes, no, unknown</td><td>unknown</td><td>halt / loop / STOP; Kleene’s three-valued logic</td><td><span class="thm">Three.neg_fixed_iff</span></td></tr>
+          <tr class="fp"><td>yes, no, neither, both</td><td>neither, both</td><td>Belnap’s four values: gaps and gluts</td><td><span class="thm">Four.neg_fixed_iff</span></td></tr>
+          <tr class="fp"><td>any number from 0 to 1</td><td>one half</td><td>a calibrated forecaster facing its own inverter</td><td><span class="thm">graded_neg_fixed_iff</span></td></tr>
+          <tr class="fp"><td>true, false, or never answers</td><td>never answers</td><td>real programs</td><td><span class="thm">part_not_fixed_iff</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p>With a third value the diagonal program stops being a contradiction. It becomes the thing that gets the third value. The paradox turns into a gap. The rest of this page measures the gap.</p>
+      <p><span class="thm">lawvere</span><span class="thm">no_inverter</span><span class="thm">part_monotone_has_fixed_point</span><span class="thm">monotone_test_cannot_see_bottom</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="turing">
+  <div class="wrap">
+    <h2>The Turing ledger</h2>
+    <div class="prose"><p>Programs are Mathlib’s partial recursive codes, as powerful as Turing machines. A decider is any computable function from programs to verdicts.</p></div>
+
+    <div class="entry">
+      <h3>Is there a yes/no halting decider?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Turing was right. Every computable yes/no decider is wrong about an explicit program: the inverter, which reads the decider’s verdict on itself and does the opposite.</p><div class="thms"><span class="thm">halting_undecidable</span><span class="thm">turing_diagonal</span><span class="thm">every_clone_fools</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>The result does not depend on how programs are numbered or on the machine model. One fixed program already has an undecidable set of halting inputs.</p><div class="thms"><span class="thm">exists_program_with_undecidable_halting_set</span><span class="thm">no_inverter</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>It is a claim about all programs with certainty. For any finite set of programs, some decider is right on all of them.</p><div class="thms"><span class="thm">finite_set_decidable</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Is halting at least semi-decidable?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Run the program and wait. If it halts, you find out.</p><div class="thms"><span class="thm">halting_semidecidable</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>The guesses “finished within k steps?” converge to the truth for every program, and change at most once. Halting is decidable in the limit.</p><div class="thms"><span class="thm">guess_converges</span><span class="thm">guess_mono</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Looping is not semi-decidable. No computable function says how long to wait: some program halts just after any patience you compute.</p><div class="thms"><span class="thm">looping_not_semidecidable</span><span class="thm">no_computable_runtime_bound</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Three outputs: halt, loop, STOP?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Deciders that never lie exist. Turing’s argument has no force against them: the inverter of a three-valued decider is simply given STOP.</p><div class="thms"><span class="thm">fuel_sound</span><span class="thm">fuel_computable</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Every such decider can be strictly improved, forever. Every halting program is eventually recognised.</p><div class="thms"><span class="thm">no_best_decider</span><span class="thm">fuel_complete_in_limit</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>STOP cannot be kept for pathological programs. Every decider that never lies says STOP on a program that halts and on a program that loops.</p><div class="thms"><span class="thm">must_stop_a_halter</span><span class="thm">must_stop_a_looper</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Four outputs? Forty?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Four values give negation two fixed points, a gap and a glut. There are two places to park a paradox.</p><div class="thms"><span class="thm">Four.neg_fixed_iff</span></div></div>
+        <div class="cell none"><span class="stamp none">AND</span><p>Nothing further. Extra verdicts add vocabulary and no deciding power.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>For any set of verdicts, if the definite ones are never wrong, the rest together cover a halting program and a looping one. The number of outputs was never the obstacle. Having to commit on every input was.</p><div class="thms"><span class="thm">many_valued_must_stop</span><span class="thm">four_valued</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Force-stop exactly the programs that invert the decider?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>If a kill-list covers every program the decider gets wrong, then “STOP if listed, otherwise the decider’s answer” never lies.</p><div class="thms"><span class="thm">forceStop_sound</span></div></div>
+        <div class="cell none"><span class="stamp none">AND</span><p>The plan is sound. Everything turns on whether the list can be produced.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Inversion is itself undecidable: for every computable decider, the set of programs it gets wrong cannot be computed. Any computable list that covers them also stops a program the decider had right.</p><div class="thms"><span class="thm">wrong_set_undecidable</span><span class="thm">must_stop_innocent</span><span class="thm">clones_undecidable</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Stop everything from outside, with a watchdog?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Under any computable timeout policy every run ends. Languages in which nothing can loop exist and can be checked by syntax alone.</p><div class="thms"><span class="thm">supervised_computable</span><span class="thm">loopFree_total</span><span class="thm">loopFree_primrec</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>This is everyday practice. Lean’s own termination checker accepts a definition only when it can prove the definition terminates.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Every watchdog kills some harmless always-halting function in all of its implementations. Every checkable language of always-halting programs is missing one.</p><div class="thms"><span class="thm">watchdog_kills_every_implementation</span><span class="thm">total_language_misses_a_function</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Let the decider flip coins, or report a calibrated confidence?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Graded answers remove the paradox. Negation on the scale from 0 to 1 has a fixed point at one half, so a forecaster can coherently say 50% about its own inverter.</p><div class="thms"><span class="thm">graded_neg_fixed_iff</span></div></div>
+        <div class="cell none"><span class="stamp none">AND</span><p>A score with a kill threshold is a three-valued decider whose STOP region is drawn by a number.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>A coin-flipping decider is right on at most half its flips for some program. No threshold separates halting from looping, and the uncertain band always holds both kinds.</p><div class="thms"><span class="thm">randomized_no_better_than_coin</span><span class="thm">score_band_contains_both</span><span class="thm">pathology_score_imperfect</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Accept a small chance of error on random programs?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>This one works. For every probability distribution on programs and every ε above zero, some computable yes/no decider errs with probability below ε.</p><div class="thms"><span class="thm">average_case_decider</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Undecidability is a worst-case statement. It says nothing against being right 99.9999% of the time.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Those deciders exist one ε at a time. No single algorithm produces a decider that is right on all programs up to size k, for each k.</p><div class="thms"><span class="thm">no_uniform_family</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="godel">
+  <div class="wrap">
+    <h2>The Gödel ledger</h2>
+    <div class="prose"><p>A formal system here is a set of sentences, a notion of provable, and a negation. Four properties matter. <em>Effective</em>: a machine can list the theorems. <em>Consistent</em>: nothing is both proved and refuted. <em>Expressive</em>: the system can state what programs output, and proves the simple true facts of that kind. <em>Complete</em>: every sentence is proved or refuted.</p></div>
+
+    <div class="entry">
+      <h3>The first incompleteness theorem</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Effective, consistent and expressive together rule out complete. Some sentence is neither provable nor refutable. If the system proves only truths, some true “this program never halts” is unprovable.</p><div class="thms"><span class="thm">godel_rosser</span><span class="thm">godel_first_true_but_unprovable</span><span class="thm">provability_undecidable</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Drop any one property and the other three can hold. Real mathematics lives in the third hole: the order of the rationals and the algebra of the complex numbers are complete theories.</p><div class="thms"><span class="thm">everythingProvable_spec</span><span class="thm">truth_complete</span><span class="thm">tiny_spec</span><span class="thm">dense_linear_orders_complete</span><span class="thm">algebraically_closed_fields_complete</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Each hole has a price. An inconsistent system proves nothing useful. The set of truths cannot be listed by any machine. A complete theory cannot say what a natural number is.</p><div class="thms"><span class="thm">truth_not_effective</span><span class="thm">tiny_not_expressive</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>The second incompleteness theorem</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>A consistent system that can reason about its own proofs cannot prove its own consistency. This follows from Löb’s theorem: if the system proves “if A is provable then A”, it already proves A.</p><div class="thms"><span class="thm">lob</span><span class="thm">godel_second</span><span class="thm">godel_sentence_unprovable</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>The proof uses only implication and modus ponens. Lean reports that it depends on no axioms at all. Switching to intuitionistic logic is no escape.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Self-reference carries the load. Read “provable” as “true” and every other hypothesis holds, the system is consistent, and it asserts its own consistency. Only the self-referential sentence is missing.</p><div class="thms"><span class="thm">truthModel_no_diagonal</span><span class="thm">truthModel_proves_con</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zero-and-not">
+  <div class="wrap">
+    <h2>What if zero and not are the same operator?</h2>
+    <div class="prose"><p>Gödel’s proof gives every symbol a number: one for 0, another for ¬. Suppose that separation is our bookkeeping and nature does not respect it. “The same operator” can mean three things, and each one is a theorem.</p></div>
+
+    <div class="entry">
+      <h3>The same symbol</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Nothing breaks. In a language where one token O is both zero and not, ¬(0 = 0) is spelled O E O O, and every formula still has a single reading and its own Gödel number.</p><div class="thms"><span class="thm">Formula.print_injective</span><span class="thm">godelNumber_injective</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Numbering needs an unambiguous grammar. It does not need distinct tokens. Bracket-free infix is ambiguous with no token reused for it.</p><div class="thms"><span class="thm">badPrint_not_injective</span></div></div>
+        <div class="cell none"><span class="stamp none">BUT</span><p>No cost. On this reading the theorems do not notice.</p></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>The same function</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>If “not” acts like a constant, it has a fixed point, and the diagonal argument no longer bites.</p><div class="thms"><span class="thm">const_has_fixed_point</span></div></div>
+        <div class="cell none"><span class="stamp none">AND</span><p>Three-valued, four-valued and graded logics do let a sentence equal its own negation without collapse. That is the table above.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Then it is no longer negation. In classical logic a fixed point of complement makes false equal true, and every sentence provable. Consistency fails. The proof does not.</p><div class="thms"><span class="thm">fixed_point_free_ne_const</span><span class="thm">boolean_algebra_collapses</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>The same kind of thing</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Remove types altogether, so values, truth values and operators share one universe and anything applies to anything. Then every operator has a fixed point, “not” included. The contradiction has nowhere to stand.</p><div class="thms"><span class="thm">Untyped.every_operator_has_fixed_point</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>This universe exists. It is the untyped λ-calculus, and the fixed point of “not” is the computation that never returns.</p><div class="thms"><span class="thm">part_not_fixed_iff</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Such a universe cannot be two-valued. If it has true, false and an operator swapping them, it has a third value that is neither. Merging the kinds does not refute Gödel and Turing. It derives them from the other side.</p><div class="thms"><span class="thm">Untyped.no_bivalence</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="twins">
+  <div class="wrap">
+    <h2>One theorem in two costumes</h2>
+    <div class="prose"><p>Asking a halting decider for a third output and accepting undecidable sentences in arithmetic are the same request. STOP is what incompleteness is called when the system is a program.</p></div>
+    <div class="scroll" style="margin-top:1.2rem">
+      <table class="twin">
+        <thead><tr><th>Turing</th><th>Gödel</th></tr></thead>
+        <tbody>
+          <tr><td>a yes/no decider</td><td>a complete theory</td></tr>
+          <tr><td>is wrong about some program</td><td>is inconsistent</td></tr>
+          <tr><td>a halt / loop / STOP decider that never lies</td><td>a consistent theory</td></tr>
+          <tr><td>must say STOP on a halting and a looping program</td><td>has a sentence it can neither prove nor refute</td></tr>
+          <tr><td>can always be improved, with no best one</td><td>can always add its Gödel sentence as an axiom, and then has a new one</td></tr>
+          <tr><td>the programs it gets wrong form an undecidable set</td><td>the theorems form an undecidable set</td></tr>
+          <tr><td>halting can be confirmed, looping cannot</td><td>theorems can be listed, non-theorems cannot</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="accounting">
+  <div class="wrap">
+    <h2>What is proved, and what is not</h2>
+    <div class="cols">
+      <div class="note">
+        <h3>Machine-checked</h3>
+        <p>Every theorem named on this page is checked by Lean 4 against Mathlib, with no sorry and no added axioms. Lawvere’s theorem, Cantor’s theorem, Löb’s theorem and Gödel’s second theorem depend on no axioms. The computability results use Lean’s three standard axioms.</p>
+      </div>
+      <div class="note">
+        <h3>Assumed</h3>
+        <p>That Peano Arithmetic in particular is “expressive” and satisfies the derivability conditions is Gödel’s arithmetisation of syntax. Here it is a hypothesis in each theorem. It has been formalised elsewhere. That partial recursive functions capture all mechanical procedures is the Church–Turing thesis.</p>
+      </div>
+      <div class="note">
+        <h3>Cited from the literature</h3>
+        <ul>
+          <li>Arithmetic with addition only is complete (Presburger 1929).</li>
+          <li>The reals with + and × are complete and decidable (Tarski 1951).</li>
+          <li>The reals with exp are decidable if Schanuel’s conjecture holds (Macintyre and Wilkie 1996).</li>
+          <li>The spectral gap of a quantum many-body system is undecidable (Cubitt, Perez-Garcia and Wolf 2015).</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Speculation</h3>
+        <p>Anything about what the physical universe respects. The mathematics says what would have to hold for the theorems to apply: the ability to count and to iterate a rule. It also says what would not help: more truth values, more verdicts, merged symbols. It does not say what nature is like.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2.2rem">Check it yourself</h3>
+<pre>lake exe cache get        # download prebuilt Mathlib
+lake build                # type-check every proof
+lake env lean Audit.lean  # print the axioms behind each headline theorem</pre>
+    <div class="prose" style="margin-top:1rem"><p>The proofs are in the <code>YesAndBut/</code> folder of the repository, with longer written explainers in <code>docs/</code>.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Sources for the classical results: Turing 1936, Gödel 1931, Rosser 1936, Kleene 1950, Löb 1955, Rice 1953, Lawvere 1969, Gold 1965, Putnam 1965, Belnap 1977, Kleene and Rosser 1935.</div>
+</footer>
+
+<script>
+(function () {
+  var programs = [
+    { name: "return 0", desc: "Returns at once.", steps: 1 },
+    { name: "Collatz from 27", desc: "Halve if even, else triple and add one, until reaching 1.", steps: 111 },
+    { name: "Collatz from 837,799", desc: "The same rule from a stubborn starting point.", steps: 524 },
+    { name: "count to 100,000", desc: "A long, dull loop that does end.", steps: 100000 },
+    { name: "while true { }", desc: "The plainest infinite loop.", steps: Infinity },
+    { name: "count up forever", desc: "Makes progress on every step and never finishes.", steps: Infinity },
+    { name: "search for an odd perfect number", desc: "Halts if one exists. Nobody knows whether one does.", steps: null },
+    { name: "search for a Goldbach counterexample", desc: "Halts on an even number that is not a sum of two primes.", steps: null },
+    { name: "the inverter", desc: "Asks this decider about itself, then does the opposite of a definite answer.", steps: "inv" }
+  ];
+  var mode = 2;
+  var slider = document.getElementById("budget");
+  var out = document.getElementById("budget-out");
+  var rows = document.getElementById("rows");
+  var readout = document.getElementById("readout");
+  var b2 = document.getElementById("mode-two");
+  var b3 = document.getElementById("mode-three");
+  var fmt = function (n) { return n.toLocaleString("en-US"); };
+
+  function budget() { return Math.max(1, Math.round(Math.pow(10, slider.value / 10))); }
+
+  function truthText(p, k) {
+    if (p.steps === "inv") return "halts after " + fmt(k + 2) + " steps";
+    if (p.steps === null) return "nobody knows";
+    if (p.steps === Infinity) return "loops forever";
+    return "halts after " + fmt(p.steps) + (p.steps === 1 ? " step" : " steps");
+  }
+
+  function render() {
+    var k = budget();
+    out.textContent = fmt(k) + (k === 1 ? " step" : " steps");
+    var wrong = 0, silentHalt = 0, silentLoop = 0, html = "";
+    programs.forEach(function (p) {
+      var halts = p.steps === "inv" ? true : (p.steps === null ? null : p.steps !== Infinity);
+      var inTime = typeof p.steps === "number" && p.steps <= k;
+      var verdict, cls, mark;
+      if (inTime) {
+        verdict = '<span class="stamp yes">HALTS</span>'; cls = "right"; mark = "right";
+      } else if (mode === 2) {
+        verdict = '<span class="stamp but">LOOPS</span>';
+        if (halts === true) { cls = "wrong"; mark = "wrong"; wrong++; }
+        else if (halts === false) { cls = "right"; mark = "right"; }
+        else { cls = "open"; mark = "cannot be checked"; }
+      } else {
+        verdict = '<span class="stamp and">STOP</span>'; cls = "silent"; mark = "no verdict";
+        if (halts === true) silentHalt++;
+        if (halts === false) silentLoop++;
+      }
+      html += '<tr class="' + cls + '"><td><div class="pname">' + p.name + '</div><div class="pdesc">' + p.desc +
+        '</div></td><td class="truth">' + truthText(p, k) + '</td><td>' + verdict +
+        '</td><td><span class="mark ' + cls + '">' + mark + '</span></td></tr>';
+    });
+    rows.innerHTML = html;
+    if (mode === 2) {
+      readout.className = "readout bad";
+      readout.innerHTML = "<strong>Wrong about " + wrong + (wrong === 1 ? " program." : " programs.") +
+        "</strong> A larger budget fixes the slow ones. It never fixes the inverter, which halts at step " +
+        fmt(k + 2) + ", just out of reach.";
+    } else {
+      readout.className = "readout ok";
+      readout.innerHTML = "<strong>Never wrong.</strong> STOP landed on " + silentHalt +
+        (silentHalt === 1 ? " program that halts" : " programs that halt") + " and " + silentLoop +
+        (silentLoop === 1 ? " program that loops." : " programs that loop.") +
+        " No budget brings either count to zero.";
+    }
+  }
+
+  function setMode(m) {
+    mode = m;
+    b2.setAttribute("aria-pressed", String(m === 2));
+    b3.setAttribute("aria-pressed", String(m === 3));
+    render();
+  }
+  b2.addEventListener("click", function () { setMode(2); });
+  b3.addEventListener("click", function () { setMode(3); });
+  slider.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>
