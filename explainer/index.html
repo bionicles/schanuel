@@ -197,9 +197,9 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
       <li><span class="stamp but">BUT</span> what the alternative costs</li>
     </ul>
     <div class="stats">
-      <span><b>134</b> theorems</span>
+      <span><b>155</b> theorems</span>
       <span><b>0</b> uses of sorry</span>
-      <span><b>95</b> headline results audited for axioms</span>
+      <span><b>112</b> headline results audited for axioms</span>
       <span>Lean <b>4.37</b> with Mathlib</span>
     </div>
   </div>
@@ -353,6 +353,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
     </div>
 
     <div class="entry">
+      <h3>Skip deciding: why not just compute an estimate of halting?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>You can. Run the first n programs for k steps and count the ones that halted. That count is computable, never overshoots, never gets worse with more steps, and for every n eventually equals the true count.</p><div class="thms"><span class="thm">haltCountBy_computable</span><span class="thm">haltCountBy_le_haltCount</span><span class="thm">haltCountBy_converges</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>The true count is a compression. Know it for n programs and all n halting questions are settled: whatever is still running will run forever. This is the engine inside Chaitin’s Ω.</p><div class="thms"><span class="thm">count_pins_down_halting</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>The error bar is not computable. Pair the estimate with any computable ceiling that is never too low: for all but finitely many n, floor and ceiling never meet, at any stage. A program that reports the exact count and is never wrong reports it finitely often.</p><div class="thms"><span class="thm">error_bar_never_closes</span><span class="thm">exact_count_known_finitely_often</span><span class="thm">estimate_always_lags</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
       <h3>Keep growing, so the decider stays one step ahead of every inverter?</h3>
       <div class="row">
         <div class="cell yes"><span class="stamp yes">YES</span><p>Growth beats every fixed obstacle. The program that defeats the budget-k decider is decided correctly by a larger budget. No single program is undecidable in itself: for each one, some decider that never lies commits to an answer.</p><div class="thms"><span class="thm">stage_obstacle_caught_later</span><span class="thm">no_absolutely_undecided_program</span></div></div>
@@ -383,6 +392,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
         <div class="cell yes"><span class="stamp yes">YES</span><p>A consistent system that can reason about its own proofs cannot prove its own consistency. This follows from Löb’s theorem: if the system proves “if A is provable then A”, it already proves A.</p><div class="thms"><span class="thm">lob</span><span class="thm">godel_second</span><span class="thm">godel_sentence_unprovable</span></div></div>
         <div class="cell and"><span class="stamp and">AND</span><p>The proof uses only implication and modus ponens. Lean reports that it depends on no axioms at all. Switching to intuitionistic logic is no escape.</p></div>
         <div class="cell but"><span class="stamp but">BUT</span><p>Self-reference carries the load. Read “provable” as “true” and every other hypothesis holds, the system is consistent, and it asserts its own consistency. Only the self-referential sentence is missing.</p><div class="thms"><span class="thm">truthModel_no_diagonal</span><span class="thm">truthModel_proves_con</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Chaitin: can a system prove that a number is complex?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>The complexity of a number is the size of the smallest program that outputs it. Almost every number is complex: only finitely many fall below any given level. Upper bounds are easy, since any program that outputs the number is a certificate.</p><div class="thms"><span class="thm">finitely_many_simple</span><span class="thm">exists_complex</span><span class="thm">complexity_le</span></div></div>
+        <div class="cell none"><span class="stamp none">AND</span><p>This mirrors halting. The halting count can be approached from below, and no computable ceiling closes in on it. Complexity can be approached from above, and no computable floor closes in on it.</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>A sound system whose certificates a machine can list certifies “complexity above L” for no number at all, once L passes a fixed threshold. The proof is Berry’s paradox written as a program that reads its own index. Complexity is not computable.</p><div class="thms"><span class="thm">chaitin_incompleteness</span><span class="thm">complexity_not_computable</span></div></div>
       </div>
     </div>
 
@@ -453,6 +471,7 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
           <tr><td>a halt / loop / STOP decider that never lies</td><td>a consistent theory</td></tr>
           <tr><td>must say STOP on a halting and a looping program</td><td>has a sentence it can neither prove nor refute</td></tr>
           <tr><td>can always be improved, with no best one</td><td>can always add its Gödel sentence as an axiom, and then has a new one</td></tr>
+          <tr><td>an estimate of how many programs halt rises to the truth with no computable error bar</td><td>a proof that a number is complex is unavailable above a fixed threshold</td></tr>
           <tr><td>a rule for improving it still leaves one looping program uncertified at every stage</td><td>a rule for adding axioms still leaves one sentence undecided at every stage</td></tr>
           <tr><td>the programs it gets wrong form an undecidable set</td><td>the theorems form an undecidable set</td></tr>
           <tr><td>halting can be confirmed, looping cannot</td><td>theorems can be listed, non-theorems cannot</td></tr>
@@ -482,6 +501,7 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
           <li>The reals with exp are decidable if Schanuel’s conjecture holds (Macintyre and Wilkie 1996).</li>
           <li>The spectral gap of a quantum many-body system is undecidable (Cubitt, Perez-Garcia and Wolf 2015).</li>
           <li>Theories grown along the ordinals prove every true “never halts” statement, but only along the right path (Turing 1939, Feferman 1962).</li>
+          <li>The digits of the halting probability Ω are algorithmically random (Chaitin 1975). Proved here instead: the discrete halting count, and Chaitin’s theorem with program size measured by index.</li>
         </ul>
       </div>
       <div class="note">

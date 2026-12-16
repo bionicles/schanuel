@@ -127,3 +127,22 @@ open YesAndBut
 #print axioms growing_deciders_miss_a_looper
 #print axioms re_exists_nat
 #print axioms FormalSystem.growing_system_still_incomplete
+
+-- Estimates of halting, and Chaitin
+#print axioms re_exists_steps
+#print axioms haltCountBy_computable
+#print axioms haltCountBy_le_haltCount
+#print axioms haltCountBy_mono
+#print axioms haltCountBy_converges
+#print axioms count_pins_down_halting
+#print axioms exact_count_known_finitely_often
+#print axioms haltCount_not_computable
+#print axioms estimate_always_lags
+#print axioms ceiling_touches_finitely_often
+#print axioms error_bar_never_closes
+#print axioms complexity_le
+#print axioms complexity_injective
+#print axioms finitely_many_simple
+#print axioms exists_complex
+#print axioms chaitin_incompleteness
+#print axioms complexity_not_computable

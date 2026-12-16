@@ -6,7 +6,7 @@ repository proves from what it assumes, cites, or merely suggests.
 ## Machine-checked
 
 Every `theorem` in `YesAndBut/` is checked by Lean 4 against Mathlib. There is no `sorry`, no
-custom axiom. `Audit.lean` prints the axioms behind each of the 95 headline theorems:
+custom axiom. `Audit.lean` prints the axioms behind each of the 112 headline theorems:
 
 | Axioms used | Theorems |
 |---|---|
@@ -53,6 +53,10 @@ These are published theorems, used in the explainers to place the formal results
   conjecture (Macintyre–Wilkie 1996).
 * Rogers' theorem that acceptable numberings are computably isomorphic.
 * Turing's and Feferman's results on progressions of theories along the ordinals (1939, 1962).
+* Chaitin's theorem that the digits of Ω are algorithmically random (1975), and the related
+  results of Solovay (2000), Calude–Dinneen–Shu (2002) and Kučera–Slaman (2001). What *is*
+  proved here is the one-sided approximability of the halting count and Chaitin's
+  incompleteness theorem for program-size complexity, with size measured by program index.
 * Generic-case and average-case results on halting (Hamkins–Miasnikov 2006;
   Köhler–Schindelhauer–Ziegler 2005).
 * Logics without contraction tolerate naive self-reference.

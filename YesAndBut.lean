@@ -13,6 +13,7 @@ Read in this order:
 8. `Godel.ZeroAndNot`      — "what if zero and not are the same operator?"
 9. `Godel.Escapes`         — complete theories that really exist
 10. `Growing`              — can a system that keeps growing outrun Gödel?
+11. `Turing.Estimates`     — estimates of halting without error bars; Chaitin's theorem
 
 `Audit` prints the axioms every headline theorem depends on.
 -/
@@ -28,3 +29,4 @@ public import YesAndBut.Godel.Second
 public import YesAndBut.Godel.ZeroAndNot
 public import YesAndBut.Godel.Escapes
 public import YesAndBut.Growing
+public import YesAndBut.Turing.Estimates

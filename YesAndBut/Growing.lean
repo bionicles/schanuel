@@ -107,25 +107,31 @@ theorem growing_deciders_miss_a_looper (H : ℕ → Code → Verdict) (hH : Comp
   · obtain ⟨k, hk⟩ := hall c hc
     exact Nat.rfind_dom.2 ⟨k, Part.mem_some_iff.2 (by simp [hk]), fun _ => trivial⟩
 
+/-- **A listable predicate has finite witnesses.** If a machine can list the things satisfying
+`P`, then there is one program `c` such that `P a` holds exactly when `c` halts on `a` within
+some finite number of steps. -/
+theorem re_exists_steps {α : Type} [Primcodable α] {P : α → Prop} (hP : REPred P) :
+    ∃ c : Code, ∀ a, P a ↔ ∃ k, (evaln k c (encode a)).isSome := by
+  obtain ⟨c, hc⟩ := exists_code.1 hP
+  refine ⟨c, fun x => ?_⟩
+  have h1 : (c.eval (encode x)).Dom ↔ P x := by
+    rw [hc]
+    simp [encodek, Part.dom_iff_mem]
+  constructor
+  · intro hx
+    obtain ⟨y, hy⟩ := Part.dom_iff_mem.1 (h1.2 hx)
+    obtain ⟨k, hk⟩ := evaln_complete.1 hy
+    exact ⟨k, Option.isSome_iff_exists.2 ⟨y, hk⟩⟩
+  · rintro ⟨k, hk⟩
+    obtain ⟨y, hy⟩ := Option.isSome_iff_exists.1 hk
+    exact h1.1 (Part.dom_iff_mem.2 ⟨y, evaln_sound hy⟩)
+
 /-- **Listable predicates are closed under "there exists a stage".** If a machine can list the
 pairs `(n, a)` with `P (n, a)`, a machine can list the `a` for which some `n` works: interleave
 the searches. -/
 theorem re_exists_nat {α : Type} [Primcodable α] {P : ℕ × α → Prop} (hP : REPred P) :
     REPred fun a => ∃ n, P (n, a) := by
-  obtain ⟨c, hc⟩ := exists_code.1 hP
-  have hdom : ∀ x : ℕ × α, P x ↔ ∃ k, (evaln k c (encode x)).isSome := by
-    intro x
-    have h1 : (c.eval (encode x)).Dom ↔ P x := by
-      rw [hc]
-      simp [encodek, Part.dom_iff_mem]
-    constructor
-    · intro hx
-      obtain ⟨y, hy⟩ := Part.dom_iff_mem.1 (h1.2 hx)
-      obtain ⟨k, hk⟩ := evaln_complete.1 hy
-      exact ⟨k, Option.isSome_iff_exists.2 ⟨y, hk⟩⟩
-    · rintro ⟨k, hk⟩
-      obtain ⟨y, hy⟩ := Option.isSome_iff_exists.1 hk
-      exact h1.1 (Part.dom_iff_mem.2 ⟨y, evaln_sound hy⟩)
+  obtain ⟨c, hdom⟩ := re_exists_steps hP
   -- one search over pairs (stage, step budget)
   have hq : Computable fun p : α × ℕ =>
       (evaln p.2.unpair.2 c (encode (p.2.unpair.1, p.1))).isSome :=
