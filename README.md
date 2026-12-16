@@ -1,0 +1,104 @@
+# Yes, and …, but …
+
+**Gödel and Turing, machine-checked in Lean 4 — and then stress-tested from the side.**
+
+This repository does two things.
+
+1. It **proves what they proved**: the halting problem is undecidable (Turing 1936); every
+   effective, consistent, sufficiently expressive formal system is incomplete (Gödel 1931, in
+   Rosser's 1936 form) and cannot prove its own consistency (Gödel's second theorem, via Löb).
+2. It then **looks for holes** by changing the rules — three outputs instead of two, four
+   outputs, force-stopping the troublemakers, flipping coins, thresholding confidence scores,
+   merging "zero" with "not" — and proves what happens in each case.
+
+Every result is stated in the form **yes, and …, but …**:
+
+* **YES** — the classical theorem is right, and here is the proof.
+* **AND** — the alternative view is also right about something real, and here is *that* proof.
+* **BUT** — here is the price the alternative pays, also proved.
+
+**105 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
+the axioms each of the 74 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
+Löb and Gödel II use none at all).
+
+## The one-paragraph answer
+
+A decider with a third output — halt / loop / **STOP** — is *not* refuted by Turing's
+argument, and such deciders exist. But the third output cannot be reserved for "pathological"
+programs: every sound decider must say STOP on some program that halts *and* on some program
+that loops; the set of programs that fool a given decider is itself undecidable; and four
+outputs, or forty, change nothing. The number of outputs was never the problem — being
+required to *commit on every input* was. A third output buys soundness at the price of
+completeness. That is exactly Gödel's trade (consistent ⇒ incomplete), and both follow from one
+fact: **negation has no fixed point in a two-valued world.** Add a third value and negation
+gets a fixed point — the value "I don't know", or the program that never returns — and the
+paradox dissolves into a gap.
+
+## The ledger
+
+### Turing
+
+| Question | YES | AND | BUT |
+|---|---|---|---|
+| **Is there a yes/no halting decider?** | No. For every computable `H` there is an explicit *inverter* program that `H` misjudges. `halting_undecidable` · `turing_diagonal` · `every_clone_fools` | It is not an artefact of numbering or of the machine model. `exists_program_with_undecidable_halting_set` · `no_inverter` | It is a statement about *all* programs with *certainty*. Any finite set is decidable. `finite_set_decidable` |
+| **Semi-decidable?** | Halting is: run it and wait. `halting_semidecidable` | Guesses even converge to the truth for *every* program, changing their mind at most once. `guess_converges` | Looping is not semi-decidable, and no computable bound says how long to wait. `looping_not_semidecidable` · `no_computable_runtime_bound` |
+| **Three outputs: halt / loop / STOP?** | Sound three-valued deciders exist. The diagonal argument has no force against them. `fuel_sound` · `Three.neg_fixed_iff` | There is an endless ladder of better ones; every halting program is eventually recognised. `no_best_decider` · `fuel_complete_in_limit` | STOP must be issued to a halting program *and* to a looping one. `must_stop_a_halter` · `must_stop_a_looper` |
+| **Four outputs? More?** | With four values negation has two fixed points (gap and glut). `Four.neg_fixed_iff` | — | The non-committal verdicts, however many, still cover a halter and a looper. `four_valued` · `many_valued_must_stop` |
+| **Force-stop exactly the programs that invert `H`?** | If the kill-list covers every program `H` gets wrong, the result never lies. `forceStop_sound` | — | That set is undecidable, so any computable kill-list also kills an innocent program. `wrong_set_undecidable` · `must_stop_innocent` · `clones_undecidable` |
+| **Stop everything from outside (watchdog, total languages)?** | Every supervised run ends; languages where everything halts exist and are checkable. `supervised_computable` · `loopFree_total` · `loopFree_primrec` | — | Every watchdog kills some harmless total function in *all* its implementations; every total language misses one. `watchdog_kills_every_implementation` · `total_language_misses_a_function` |
+| **Flip coins?** | — | — | Some program is judged correctly on at most half the coin flips. `randomized_no_better_than_coin` |
+| **Calibrated confidence + threshold?** | Graded negation has a fixed point, ½: no paradox. `graded_neg_fixed_iff` | — | No threshold separates; the uncertain band holds both kinds; a pathology score is never exact. `score_cannot_separate` · `score_band_contains_both` · `pathology_score_imperfect` |
+| **Small error on random programs?** | **Yes.** For *any* distribution on programs and any ε > 0 a computable decider errs with probability < ε. `average_case_decider` | — | Those deciders cannot be produced by one algorithm. `no_uniform_family` |
+
+### Gödel
+
+| Question | YES | AND | BUT |
+|---|---|---|---|
+| **First incompleteness theorem** | Effective + consistent + expressive ⇒ an undecidable sentence. `godel_rosser` · `godel_first_true_but_unprovable` · `provability_undecidable` | Drop any one hypothesis and the rest are satisfiable: `everythingProvable_spec` (inconsistent), `truth_complete` (not effective), `tiny_spec` (not expressive). Real complete theories: `dense_linear_orders_complete` · `algebraically_closed_fields_complete` | Inconsistent = worthless; truth = unusable (`truth_not_effective`); weak = cannot count (`tiny_not_expressive`). |
+| **Second incompleteness theorem** | A consistent system satisfying the derivability conditions cannot prove its own consistency. `lob` · `godel_second` | The proof needs only minimal implicational logic. Intuitionism is no escape. | Self-reference is load-bearing: "truth" satisfies every other hypothesis and does assert its own consistency. `truthModel_no_diagonal` |
+| **"What if zero and not are the same operator?"** | Same *symbol*: nothing breaks. `Formula.print_injective` · `godelNumber_injective` | Same *kind of thing* (type-free universe): every operator has a fixed point, so no contradiction. `Untyped.every_operator_has_fixed_point` | …and therefore such a universe cannot be two-valued. `Untyped.no_bivalence`. Same *function*: logic collapses. `boolean_algebra_collapses` |
+
+## Read the explainers
+
+* [`docs/01-the-diagonal.md`](docs/01-the-diagonal.md) — one argument behind everything, and where it stops working
+* [`docs/02-turing.md`](docs/02-turing.md) — the halting problem with 2, 3, 4, n outputs, force-stops, dice
+* [`docs/03-godel.md`](docs/03-godel.md) — incompleteness, consistency, and the three real holes
+* [`docs/04-zero-and-not.md`](docs/04-zero-and-not.md) — "what if zero and not are the same operator?"
+* [`docs/05-honest-accounting.md`](docs/05-honest-accounting.md) — what is machine-checked, what is cited, what is speculation
+
+## Read the proofs
+
+| File | Contents |
+|---|---|
+| [`YesAndBut/Diagonal.lean`](YesAndBut/Diagonal.lean) | Lawvere's fixed-point theorem; where negation has a fixed point |
+| [`YesAndBut/Turing/Classic.lean`](YesAndBut/Turing/Classic.lean) | Halting is undecidable, three ways; Rice; the wrong-set |
+| [`YesAndBut/Turing/ManyValued.lean`](YesAndBut/Turing/ManyValued.lean) | halt / loop / STOP; four values; force-stop |
+| [`YesAndBut/Turing/Total.lean`](YesAndBut/Turing/Total.lean) | Total languages and watchdogs |
+| [`YesAndBut/Turing/Probabilistic.lean`](YesAndBut/Turing/Probabilistic.lean) | Coins, scores, average case |
+| [`YesAndBut/Godel/Incompleteness.lean`](YesAndBut/Godel/Incompleteness.lean) | Gödel–Rosser, and the three holes |
+| [`YesAndBut/Godel/Second.lean`](YesAndBut/Godel/Second.lean) | Löb's theorem and Gödel II |
+| [`YesAndBut/Godel/ZeroAndNot.lean`](YesAndBut/Godel/ZeroAndNot.lean) | Shared symbols, type-free universes |
+| [`YesAndBut/Godel/Escapes.lean`](YesAndBut/Godel/Escapes.lean) | Complete theories that really exist |
+| [`Audit.lean`](Audit.lean) | Axiom audit of every headline theorem |
+
+## Check it yourself
+
+```bash
+# install Lean's version manager, if you have not: https://lean-lang.org/install/
+lake exe cache get        # download prebuilt Mathlib (a few minutes)
+lake build                # type-check every proof in this repository
+lake env lean Audit.lean  # print the axioms behind each headline theorem
+```
+
+Built against Lean `v4.37.0` and Mathlib `v4.37.0`. The model of computation is Mathlib's
+`Nat.Partrec.Code` (partial recursive functions, equivalent to Turing machines).
+
+## What is *not* claimed
+
+* Gödel's arithmetisation — that Peano Arithmetic in particular satisfies the "expressive"
+  hypothesis and the derivability conditions — is **assumed, not proved** here. The theorems
+  are about any system that has those properties.
+* Statements about physics or "the universe" in the explainers are clearly marked as
+  speculation or as citations of published results. Nothing here proves anything about nature.
+
+See [`docs/05-honest-accounting.md`](docs/05-honest-accounting.md).
