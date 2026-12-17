@@ -110,6 +110,57 @@ theorem busyBeaver_not_computable : ¬ Computable busyBeaver := fun h => by
   obtain ⟨n, -, hn⟩ := busyBeaver_outgrows busyBeaver h 0
   exact lt_irrefl _ hn
 
+/-- **A sound proof system proves only finitely many busy beaver values.** Let `P (n, v)` mean
+"the system proves that the busy beaver number for `n` is `v`". If a machine can list what the
+system proves, and the system is never wrong, then it settles the busy beaver for finitely
+many `n` and for no others.
+
+The values still exist: `busyBeaver n` is a definite number for every `n`. What runs out is the
+system's ability to say which number. A stronger system pushes the cut-off further and has a
+cut-off of its own. -/
+theorem busyBeaver_proved_finitely_often (P : ℕ × ℕ → Prop) (hP : REPred P)
+    (sound : ∀ n v, P (n, v) → v = busyBeaver n) : {n | ∃ v, P (n, v)}.Finite := by
+  obtain ⟨cp, hcp⟩ := re_exists_steps hP
+  -- search the system's theorems for a value, then read off the halting count at that time
+  have hev : Computable fun p : ℕ × ℕ =>
+      evaln p.2.unpair.2 cp (encode (p.1, p.2.unpair.1)) := by
+    have hn : Computable fun p : ℕ × ℕ => p.1 := Computable.fst
+    have hv : Computable fun p : ℕ × ℕ => p.2.unpair.1 :=
+      Computable.fst.comp (Computable.unpair.comp Computable.snd)
+    have hs : Computable fun p : ℕ × ℕ => p.2.unpair.2 :=
+      Computable.snd.comp (Computable.unpair.comp Computable.snd)
+    have h := primrec_evaln.to_comp.comp
+      ((hs.pair (Computable.const cp)).pair (Computable.encode.comp (hn.pair hv)))
+    exact h
+  have hb : Computable fun p : ℕ × ℕ =>
+      (evaln p.2.unpair.2 cp (encode (p.1, p.2.unpair.1))).isSome :=
+    Primrec.option_isSome.to_comp.comp hev
+  have hr : Partrec fun n : ℕ =>
+      Nat.rfind (fun t => Part.some (evaln t.unpair.2 cp (encode (n, t.unpair.1))).isSome :
+        ℕ →. Bool) :=
+    Partrec.rfind hb.partrec
+  have hfl : Computable₂ fun (n t : ℕ) => haltCountBy t.unpair.1 n :=
+    haltCountBy_computable.comp
+      (Computable.fst.comp (Computable.unpair.comp Computable.snd)) Computable.fst
+  have hf : Partrec fun n : ℕ =>
+      (Nat.rfind (fun t => Part.some (evaln t.unpair.2 cp (encode (n, t.unpair.1))).isSome :
+        ℕ →. Bool)).map fun t => haltCountBy t.unpair.1 n :=
+    hr.map hfl
+  refine (exact_count_known_finitely_often _ hf fun n v hv => ?_).subset fun n hn => ?_
+  · obtain ⟨t, ht, rfl⟩ := (Part.mem_map_iff _).1 hv
+    have ht' : (evaln t.unpair.2 cp (encode (n, t.unpair.1))).isSome = true :=
+      (Part.mem_some_iff.1 (Nat.rfind_spec ht)).symm
+    have hP' : P (n, t.unpair.1) := (hcp _).2 ⟨_, ht'⟩
+    rw [sound _ _ hP']
+    exact busyBeaver_spec n
+  · obtain ⟨v, hv⟩ := hn
+    obtain ⟨k, hk⟩ := (hcp _).1 hv
+    show (Nat.rfind (fun t => Part.some (evaln t.unpair.2 cp (encode (n, t.unpair.1))).isSome :
+      ℕ →. Bool)).Dom
+    exact Nat.rfind_dom.2 ⟨Nat.pair v k, Part.mem_some_iff.2 (by
+      simp only [Nat.unpair_pair]
+      exact hk.symm), fun _ => trivial⟩
+
 /-! ## 2. One step beyond Turing: machines that may change their mind -/
 
 /-- The sequence of guesses `s` eventually stops changing, at the value `b`. -/

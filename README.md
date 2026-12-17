@@ -17,8 +17,8 @@ Every result is stated in the form **yes, and …, but …**:
 * **AND** — the alternative view is also right about something real, and here is *that* proof.
 * **BUT** — here is the price the alternative pays, also proved.
 
-**177 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
-the axioms each of the 128 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
+**185 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
+the axioms each of the 135 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
 Löb and Gödel II use none at all).
 
 ## The one-paragraph answer
@@ -53,6 +53,7 @@ paradox dissolves into a gap.
 | **Why not just compute an estimate of halting?** | You can: a computable count that never overshoots, only improves, and reaches the truth. `haltCountBy_computable` · `haltCountBy_converges` | One number answers `n` halting questions — the compression inside Chaitin's Ω. `count_pins_down_halting` | The error bar is not computable: floor and ceiling never meet for all but finitely many `n`. `error_bar_never_closes` · `exact_count_known_finitely_often` |
 | **How long is long enough? (busy beaver)** | Knowing the busy beaver decides halting: run that long and look. `busyBeaver_decides` | Values are found by proving non-halting, not by waiting (BB(5), cited). | It outgrows every computable function, infinitely often. `busyBeaver_outgrows` · `busyBeaver_not_computable` |
 | **Is there a computer beyond Turing?** | Provably: trial-and-error machines and oracle machines are strictly stronger. `trial_and_error_beyond_turing` · `oracle_machines_beyond_turing` | The halting estimate already is one; it never says when it is done. `haltCount_limitComputable` | The diagonal comes along: the stronger model has its own unsolvable problem, and so does every model. `limitDiagonal_not_limitComputable` · `no_inverter` |
+| **How do you build a better computer?** | Every machine ever built has finite memory, and its halting problem is decidable: count to (states + 1). `decideHalts_correct` · `halts_within_card` | More memory is strictly more power; the tape machine is the top of that ladder, not a baseline. | `n` bits is `2 ^ n` states, so the decider is infeasible. Beyond the tape machine every design needs an actual infinity. `card_memory` |
 
 ### Gödel
 
@@ -65,6 +66,7 @@ paradox dissolves into a gap.
 | **Zeta, −1/2, and the critical line** | `ζ(0) = −1/2`, and 1/2 is the axis of the mirror `s ↦ 1 − s̄`. `zeta_at_zero` · `zeta_mirror_fixed_iff` | Zeros in the strip come in mirrored pairs; RH says they sit on the mirror. `zeta_zero_mirror` · `riemannHypothesis_iff_zeros_on_mirror` | A shared constant is not a shared cause. The real link is that RH is a halting question (cited). |
 | **A growing theory: keep adding Gödel sentences?** | Each Gödel sentence is a theorem of the next theory. | — | If the growth is mechanical, one sentence is undecided at *every* stage. `growing_system_still_incomplete` |
 | **Chaitin: can a system prove that a number is complex?** | Almost every number is complex, and upper bounds are easy. `finitely_many_simple` · `complexity_le` | — | A sound mechanical system certifies complexity above a fixed threshold for no number at all. `chaitin_incompleteness` · `complexity_not_computable` |
+| **Why can't ZFC prove the value of BB(745)?** | The value exists; a 745-state machine halts exactly if ZFC is inconsistent (cited). | Proving the value would prove ZFC's own consistency. `unprovable_of_implies_con` · `godel_second` | No system escapes: a sound mechanical system proves finitely many busy beaver values. `busyBeaver_proved_finitely_often` |
 
 ## Read the explainers
 
@@ -76,6 +78,7 @@ paradox dissolves into a gap.
 * [`docs/06-growing-systems.md`](docs/06-growing-systems.md) — does a system that keeps growing outrun Gödel?
 * [`docs/07-estimates-and-chaitin.md`](docs/07-estimates-and-chaitin.md) — why estimates of halting come without error bars; Chaitin's theorem
 * [`docs/08-omega-busy-beavers-and-beyond.md`](docs/08-omega-busy-beavers-and-beyond.md) — why Ω is random, zeta and −1/2, busy beavers, computers beyond Turing
+* [`docs/09-zfc-and-better-computers.md`](docs/09-zfc-and-better-computers.md) — why ZFC cannot prove a busy beaver value; what a better computer would take
 * [`explainer/index.html`](explainer/index.html) — a one-page visual version with an interactive decider bench (open it in a browser)
 
 ## Read the proofs
@@ -95,6 +98,7 @@ paradox dissolves into a gap.
 | [`YesAndBut/Turing/Estimates.lean`](YesAndBut/Turing/Estimates.lean) | Estimates of halting, error bars, Chaitin's incompleteness theorem |
 | [`YesAndBut/Turing/Beyond.lean`](YesAndBut/Turing/Beyond.lean) | Busy beavers; trial-and-error and oracle machines; their diagonal |
 | [`YesAndBut/Zeta.lean`](YesAndBut/Zeta.lean) | `ζ(0) = −1/2`, the critical line as a mirror axis |
+| [`YesAndBut/Turing/Finite.lean`](YesAndBut/Turing/Finite.lean) | Finite machines: halting is decidable, at exponential cost |
 | [`Audit.lean`](Audit.lean) | Axiom audit of every headline theorem |
 | [`experiments/ZeroIsNot.lean`](experiments/ZeroIsNot.lean) | What Lean does if you declare `Not` to be the zero operator (not part of the library: it adds an inconsistent axiom on purpose) |
 

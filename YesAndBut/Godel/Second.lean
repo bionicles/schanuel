@@ -107,6 +107,18 @@ inconsistent. -/
 theorem godel_second (hdiag : T.HasLobSentence T.bot) (hcons : T.Consistent) : ¬ T.Pr T.Con :=
   fun h => hcons (T.lob T.bot hdiag h)
 
+/-- **Nothing that implies consistency is provable.** If the system itself proves "`A` implies
+that I am consistent", then it does not prove `A`.
+
+This is the whole reason set theory cannot prove the value of a large busy beaver number. Take
+`A` to be "the busy beaver number for 745 states is `N`". One 745-state machine searches for a
+contradiction in set theory. Set theory can check, by running it, that this machine has not
+halted within `N` steps, so it proves "`A` implies the machine never halts", which is "`A`
+implies I am consistent". (That set theory can do this is cited, not formalised here.) -/
+theorem unprovable_of_implies_con (hdiag : T.HasLobSentence T.bot) (hcons : T.Consistent) {A : F}
+    (h : T.Pr (T.imp A T.Con)) : ¬ T.Pr A :=
+  fun hA => T.godel_second hdiag hcons (T.mp h hA)
+
 /-- **Gödel's first theorem, first half.** The sentence that says "I am not provable" is not
 provable — assuming only consistency. (Note that a Gödel sentence `G ↔ ¬□G` is precisely a Löb
 sentence for `⊥`.) -/

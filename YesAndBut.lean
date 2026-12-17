@@ -16,6 +16,7 @@ Read in this order:
 11. `Turing.Estimates`     — estimates of halting without error bars; Chaitin's theorem
 12. `Turing.Beyond`        — busy beavers; computers strictly beyond Turing, and their diagonal
 13. `Zeta`                 — the zeta function, -1/2, and the mirror at 1/2
+14. `Turing.Finite`        — the machines we can build: finite memory, decidable halting
 
 `Audit` prints the axioms every headline theorem depends on.
 -/
@@ -34,3 +35,4 @@ public import YesAndBut.Growing
 public import YesAndBut.Turing.Estimates
 public import YesAndBut.Turing.Beyond
 public import YesAndBut.Zeta
+public import YesAndBut.Turing.Finite

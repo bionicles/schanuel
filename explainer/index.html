@@ -197,9 +197,9 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
       <li><span class="stamp but">BUT</span> what the alternative costs</li>
     </ul>
     <div class="stats">
-      <span><b>177</b> theorems</span>
+      <span><b>185</b> theorems</span>
       <span><b>0</b> uses of sorry</span>
-      <span><b>128</b> headline results audited for axioms</span>
+      <span><b>135</b> headline results audited for axioms</span>
       <span>Lean <b>4.37</b> with Mathlib</span>
     </div>
   </div>
@@ -380,6 +380,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
     </div>
 
     <div class="entry">
+      <h3>So how do you build a better computer?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Nobody has built a tape machine. Every real computer has finitely many states, and for those halting is decidable: if it halts at all, it halts within (number of states + 1) ticks, so a counter settles it.</p><div class="thms"><span class="thm">decideHalts_correct</span><span class="thm">halts_within_card</span><span class="thm">counter_halts</span><span class="thm">spinner_loops</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>So a better computer is a real thing and you know how to make one: add memory. The bigger machine settles every question about the smaller. The tape machine is the top of that ladder. Quantum hardware changes the cost of some problems, not what is computable (cited).</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>n bits of memory is 2ⁿ states, so the counter is hopeless in practice. A machine beyond the tape machine needs an actual infinity: infinite time, infinite precision, or an oracle found in nature. The one natural candidate, randomness, provably does not help, and a claimed oracle’s “loops forever” can never be audited.</p><div class="thms"><span class="thm">card_memory</span><span class="thm">randomized_no_better_than_coin</span><span class="thm">looping_not_semidecidable</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
       <h3>Keep growing, so the decider stays one step ahead of every inverter?</h3>
       <div class="row">
         <div class="cell yes"><span class="stamp yes">YES</span><p>Growth beats every fixed obstacle. The program that defeats the budget-k decider is decided correctly by a larger budget. No single program is undecidable in itself: for each one, some decider that never lies commits to an answer.</p><div class="thms"><span class="thm">stage_obstacle_caught_later</span><span class="thm">no_absolutely_undecided_program</span></div></div>
@@ -419,6 +428,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
         <div class="cell yes"><span class="stamp yes">YES</span><p>The complexity of a number is the size of the smallest program that outputs it. Almost every number is complex: only finitely many fall below any given level. Upper bounds are easy, since any program that outputs the number is a certificate.</p><div class="thms"><span class="thm">finitely_many_simple</span><span class="thm">exists_complex</span><span class="thm">complexity_le</span></div></div>
         <div class="cell none"><span class="stamp none">AND</span><p>This mirrors halting. The halting count can be approached from below, and no computable ceiling closes in on it. Complexity can be approached from above, and no computable floor closes in on it.</p></div>
         <div class="cell but"><span class="stamp but">BUT</span><p>A sound system whose certificates a machine can list certifies “complexity above L” for no number at all, once L passes a fixed threshold. The proof is Berry’s paradox written as a program that reads its own index. Complexity is not computable.</p><div class="thms"><span class="thm">chaitin_incompleteness</span><span class="thm">complexity_not_computable</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Why can’t set theory prove the value of a big busy beaver number?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>The value exists. It is one specific whole number. But a 745-state machine has been built that searches the proofs of ZFC set theory and halts exactly if it finds a contradiction (cited).</p></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>If ZFC proved the busy beaver value for 745 states, it could run that machine for that many steps, see it still going, and conclude it never halts. That is ZFC proving its own consistency, which Gödel’s second theorem forbids. The skeleton needs no axioms.</p><div class="thms"><span class="thm">unprovable_of_implies_con</span><span class="thm">godel_second</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>Stronger axioms move the cut-off and never remove it. Any proof system that a machine can run and that is never wrong proves the busy beaver value for finitely many sizes, ever.</p><div class="thms"><span class="thm">busyBeaver_proved_finitely_often</span></div></div>
       </div>
     </div>
 

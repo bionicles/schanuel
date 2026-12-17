@@ -6,11 +6,11 @@ repository proves from what it assumes, cites, or merely suggests.
 ## Machine-checked
 
 Every `theorem` in `YesAndBut/` is checked by Lean 4 against Mathlib. There is no `sorry`, no
-custom axiom. `Audit.lean` prints the axioms behind each of the 128 headline theorems:
+custom axiom. `Audit.lean` prints the axioms behind each of the 135 headline theorems:
 
 | Axioms used | Theorems |
 |---|---|
-| **none** | `lawvere`, `cantor_prop`, `no_inverter`, `prop_not_fixed_point_free`, `fixed_point_free_ne_const`, `lob`, `godel_second`, `godel_sentence_unprovable`, `godel_sentence_unrefutable`, `truthModel_no_diagonal`, `Untyped.every_operator_has_fixed_point`, `Untyped.no_bivalence`, `sign_neg_fixed_iff`, `Three.toSign_neg`, `Three.toSign_bijective`, `Bool.toSign_ne_zero`, `lean_not_is_arrow_into_false`, `not_ne_const_false`, `everything_follows_if_not_is_const_false`, `negation_named_zero_fixed_point_free` |
+| **none** | `lawvere`, `cantor_prop`, `no_inverter`, `prop_not_fixed_point_free`, `fixed_point_free_ne_const`, `lob`, `godel_second`, `godel_sentence_unprovable`, `godel_sentence_unrefutable`, `truthModel_no_diagonal`, `Untyped.every_operator_has_fixed_point`, `Untyped.no_bivalence`, `sign_neg_fixed_iff`, `Three.toSign_neg`, `Three.toSign_bijective`, `Bool.toSign_ne_zero`, `lean_not_is_arrow_into_false`, `not_ne_const_false`, `everything_follows_if_not_is_const_false`, `negation_named_zero_fixed_point_free`, `unprovable_of_implies_con` |
 | `propext` only | the three- and four-valued tables, unique readability |
 | up to `propext`, `Classical.choice`, `Quot.sound` | everything else, including all computability results |
 
@@ -52,6 +52,10 @@ These are published theorems, used in the explainers to place the formal results
 * The real exponential field is o-minimal (Wilkie 1996) and decidable assuming Schanuel's
   conjecture (Macintyre–Wilkie 1996).
 * Rogers' theorem that acceptable numberings are computably isomorphic.
+* That ZFC proves "if `BB(745) = N` then ZFC is consistent" (the 745-state machine of Yedidia,
+  Aaronson, O'Rear and Riebel). Proved here: the consequence, `unprovable_of_implies_con`.
+* The physical obstacles to hypercomputation (energy, the Bekenstein bound, noise). These are
+  listed as known obstacles. No impossibility theorem about physics is claimed.
 * Turing's and Feferman's results on progressions of theories along the ordinals (1939, 1962).
 * The busy beaver values and bounds (`BB(5) = 47,176,870`, `BB(6) > 2↑↑↑5`, independence from
   ZFC at 745 states), the equivalence of the Riemann hypothesis with a halting question, and

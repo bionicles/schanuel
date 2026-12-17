@@ -166,3 +166,12 @@ open YesAndBut
 #print axioms zeta_mirror_fixed_iff
 #print axioms zeta_zero_mirror
 #print axioms riemannHypothesis_iff_zeros_on_mirror
+
+-- Why ZFC cannot prove a busy beaver value; buildable machines
+#print axioms ProvabilityLogic.unprovable_of_implies_con
+#print axioms busyBeaver_proved_finitely_often
+#print axioms FiniteMachine.halts_within_card
+#print axioms FiniteMachine.decideHalts_correct
+#print axioms FiniteMachine.card_memory
+#print axioms FiniteMachine.counter_halts
+#print axioms FiniteMachine.spinner_loops
