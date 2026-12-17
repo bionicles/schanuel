@@ -146,3 +146,23 @@ open YesAndBut
 #print axioms exists_complex
 #print axioms chaitin_incompleteness
 #print axioms complexity_not_computable
+
+-- Busy beavers and computers beyond Turing
+#print axioms busyBeaver_decides
+#print axioms busyBeaver_mono
+#print axioms busyBeaver_outgrows
+#print axioms busyBeaver_not_computable
+#print axioms limitComputable_of_computable
+#print axioms halting_limitComputable
+#print axioms trial_and_error_beyond_turing
+#print axioms haltCount_limitComputable
+#print axioms limitDiagonal_not_limitComputable
+#print axioms haltingOracle_not_partrec
+#print axioms oracle_machines_extend_turing
+#print axioms oracle_machines_beyond_turing
+
+-- Zeta and the mirror
+#print axioms zeta_at_zero
+#print axioms zeta_mirror_fixed_iff
+#print axioms zeta_zero_mirror
+#print axioms riemannHypothesis_iff_zeros_on_mirror

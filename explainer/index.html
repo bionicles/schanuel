@@ -197,9 +197,9 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
       <li><span class="stamp but">BUT</span> what the alternative costs</li>
     </ul>
     <div class="stats">
-      <span><b>155</b> theorems</span>
+      <span><b>177</b> theorems</span>
       <span><b>0</b> uses of sorry</span>
-      <span><b>112</b> headline results audited for axioms</span>
+      <span><b>128</b> headline results audited for axioms</span>
       <span>Lean <b>4.37</b> with Mathlib</span>
     </div>
   </div>
@@ -362,6 +362,24 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
     </div>
 
     <div class="entry">
+      <h3>How long is long enough? The busy beaver</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>There is a number of steps after which every program among the first n that will ever halt has halted. Know that number and halting is decided: run that long and look.</p><div class="thms"><span class="thm">busyBeaver_decides</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Nobody finds these values by waiting. For 5-state machines the value 47,176,870 was proved in 2024 by showing, machine by machine, that the rest never halt, and checking the proofs by computer (cited).</p></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>The number outgrows every computable function, infinitely often, so no rule for “long enough” exists. At 6 states one machine’s fate depends on an unsolved Collatz-like problem. By 745 states the value is beyond the standard axioms of mathematics (cited).</p><div class="thms"><span class="thm">busyBeaver_outgrows</span><span class="thm">busyBeaver_not_computable</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
+      <h3>Is there a computer even one step beyond Turing?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>Provably, as mathematics. A machine allowed to change its mind finitely often does everything a Turing machine does and also solves the halting problem. So does a machine with a halting oracle, which Turing defined in 1939.</p><div class="thms"><span class="thm">trial_and_error_beyond_turing</span><span class="thm">halting_limitComputable</span><span class="thm">oracle_machines_beyond_turing</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>You have already built the first one. The halting estimate with no error bar is exactly such a machine. It is an ordinary computer whose answer you agree to read at the end of time.</p><div class="thms"><span class="thm">haltCount_limitComputable</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>The diagonal comes along. The stronger machines have their own question that none of them answers, and the same holds for every model in which programs can be handed to programs. There is no top. Whether any such machine can be built is physics; every proposal needs an actual infinity.</p><div class="thms"><span class="thm">limitDiagonal_not_limitComputable</span><span class="thm">no_inverter</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
       <h3>Keep growing, so the decider stays one step ahead of every inverter?</h3>
       <div class="row">
         <div class="cell yes"><span class="stamp yes">YES</span><p>Growth beats every fixed obstacle. The program that defeats the budget-k decider is decided correctly by a larger budget. No single program is undecidable in itself: for each one, some decider that never lies commits to an answer.</p><div class="thms"><span class="thm">stage_obstacle_caught_later</span><span class="thm">no_absolutely_undecided_program</span></div></div>
@@ -455,6 +473,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
         <div class="cell but"><span class="stamp but">BUT</span><p>Two-valued logic is that world with zero deleted. True is +, false is −, and nothing sits on the mirror, so negation has no fixed point and the diagonal bites. Zero as a multiplier has a fixed point; zero as a base, which is negation, has none. Tell Lean that “not” is the constant-false operator and it proves every statement, 1 = 2 included.</p><div class="thms"><span class="thm">Bool.toSign_ne_zero</span><span class="thm">sign_neg_fixed_point_free_off_zero</span><span class="thm">zero_pow_ne_zero_mul</span><span class="thm">everything_follows_if_not_is_const_false</span></div></div>
       </div>
     </div>
+
+    <div class="entry">
+      <h3>Is the ½ in the Riemann hypothesis the same mirror?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>The shape is the same. The reflection s ↦ 1 − s̄ leaves a point in place exactly when its real part is ½, just as x ↦ 1 − x on the scale from 0 to 1 fixes only ½. And ζ(0) = −½.</p><div class="thms"><span class="thm">zeta_mirror_fixed_iff</span><span class="thm">zeta_at_zero</span><span class="thm">graded_neg_fixed_iff</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Zeros of zeta in the critical strip come in mirrored pairs. The Riemann hypothesis says every nontrivial zero sits on the mirror. It is also a halting question: a 744-state Turing machine halts exactly if it is false (cited).</p><div class="thms"><span class="thm">zeta_zero_mirror</span><span class="thm">riemannHypothesis_iff_zeros_on_mirror</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>A shared constant is not a shared cause. Nothing here derives −½ or the critical line from computability, and the last theorem is a restatement of the hypothesis, not progress on it.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -501,6 +528,9 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
           <li>The reals with exp are decidable if Schanuel’s conjecture holds (Macintyre and Wilkie 1996).</li>
           <li>The spectral gap of a quantum many-body system is undecidable (Cubitt, Perez-Garcia and Wolf 2015).</li>
           <li>Theories grown along the ordinals prove every true “never halts” statement, but only along the right path (Turing 1939, Feferman 1962).</li>
+          <li>Busy beaver values and bounds: BB(5) = 47,176,870, BB(6) &gt; 2↑↑↑5, independence from ZFC at 745 states (bbchallenge 2024–25, Riebel 2023).</li>
+          <li>The Riemann hypothesis is equivalent to a 744-state Turing machine never halting (Matiyasevich, O’Rear and Aaronson 2016).</li>
+          <li>Trial-and-error computation equals computation with a halting oracle (Shoenfield 1959).</li>
           <li>The digits of the halting probability Ω are algorithmically random (Chaitin 1975). Proved here instead: the discrete halting count, and Chaitin’s theorem with program size measured by index.</li>
         </ul>
       </div>

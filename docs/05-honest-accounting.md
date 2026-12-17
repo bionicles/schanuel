@@ -6,7 +6,7 @@ repository proves from what it assumes, cites, or merely suggests.
 ## Machine-checked
 
 Every `theorem` in `YesAndBut/` is checked by Lean 4 against Mathlib. There is no `sorry`, no
-custom axiom. `Audit.lean` prints the axioms behind each of the 112 headline theorems:
+custom axiom. `Audit.lean` prints the axioms behind each of the 128 headline theorems:
 
 | Axioms used | Theorems |
 |---|---|
@@ -53,6 +53,11 @@ These are published theorems, used in the explainers to place the formal results
   conjecture (Macintyre–Wilkie 1996).
 * Rogers' theorem that acceptable numberings are computably isomorphic.
 * Turing's and Feferman's results on progressions of theories along the ordinals (1939, 1962).
+* The busy beaver values and bounds (`BB(5) = 47,176,870`, `BB(6) > 2↑↑↑5`, independence from
+  ZFC at 745 states), the equivalence of the Riemann hypothesis with a halting question, and
+  Shoenfield's limit lemma. Proved here instead: the busy beaver for Mathlib's enumeration
+  outgrows every computable function, and trial-and-error and oracle machines strictly
+  extend Turing machines.
 * Chaitin's theorem that the digits of Ω are algorithmically random (1975), and the related
   results of Solovay (2000), Calude–Dinneen–Shu (2002) and Kučera–Slaman (2001). What *is*
   proved here is the one-sided approximability of the halting count and Chaitin's
