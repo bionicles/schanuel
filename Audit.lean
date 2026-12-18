@@ -175,3 +175,14 @@ open YesAndBut
 #print axioms FiniteMachine.card_memory
 #print axioms FiniteMachine.counter_halts
 #print axioms FiniteMachine.spinner_loops
+
+-- What if the rules are wrong?
+#print axioms ProvabilityLogic.contraction
+#print axioms ContractionFreeLogic.lob_of_contraction
+#print axioms ContractionFreeLogic.godel_second_of_contraction
+#print axioms lukasiewicz_consistent
+#print axioms lukasiewicz_proves_con
+#print axioms lukasiewicz_has_godel_sentence
+#print axioms lukasiewicz_no_contraction
+#print axioms godel_second_needs_contraction
+#print axioms Holes.glut_spec

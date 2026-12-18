@@ -17,8 +17,8 @@ Every result is stated in the form **yes, and …, but …**:
 * **AND** — the alternative view is also right about something real, and here is *that* proof.
 * **BUT** — here is the price the alternative pays, also proved.
 
-**185 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
-the axioms each of the 135 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
+**196 theorems, 0 `sorry`.** `lake build` checks everything; `lake env lean Audit.lean` prints
+the axioms each of the 144 headline theorems depends on (only Lean's standard three — and Lawvere, Cantor,
 Löb and Gödel II use none at all).
 
 ## The one-paragraph answer
@@ -67,6 +67,7 @@ paradox dissolves into a gap.
 | **A growing theory: keep adding Gödel sentences?** | Each Gödel sentence is a theorem of the next theory. | — | If the growth is mechanical, one sentence is undecided at *every* stage. `growing_system_still_incomplete` |
 | **Chaitin: can a system prove that a number is complex?** | Almost every number is complex, and upper bounds are easy. `finitely_many_simple` · `complexity_le` | — | A sound mechanical system certifies complexity above a fixed threshold for no number at all. `chaitin_incompleteness` · `complexity_not_computable` |
 | **Why can't ZFC prove the value of BB(745)?** | The value exists; a 745-state machine halts exactly if ZFC is inconsistent (cited). | Proving the value would prove ZFC's own consistency. `unprovable_of_implies_con` · `godel_second` | No system escapes: a sound mechanical system proves finitely many busy beaver values. `busyBeaver_proved_finitely_often` |
+| **What if the rules of logic are wrong?** | The proof of Gödel II uses modus ponens, weakening and contraction, and no excluded middle, choice or explosion. `contraction` · `godel_second` | Drop contraction and it fails: a three-valued system with a self-referential sentence is consistent and proves its own consistency. `godel_second_needs_contraction` | Without contraction a hypothesis cannot be reused; without explosion a system may be complete but contradicts itself. `godel_second_of_contraction` · `glut_spec` |
 
 ## Read the explainers
 
@@ -79,6 +80,7 @@ paradox dissolves into a gap.
 * [`docs/07-estimates-and-chaitin.md`](docs/07-estimates-and-chaitin.md) — why estimates of halting come without error bars; Chaitin's theorem
 * [`docs/08-omega-busy-beavers-and-beyond.md`](docs/08-omega-busy-beavers-and-beyond.md) — why Ω is random, zeta and −1/2, busy beavers, computers beyond Turing
 * [`docs/09-zfc-and-better-computers.md`](docs/09-zfc-and-better-computers.md) — why ZFC cannot prove a busy beaver value; what a better computer would take
+* [`docs/10-could-we-be-wrong.md`](docs/10-could-we-be-wrong.md) — could we just be wrong? which rules the proofs use, and what happens without them
 * [`explainer/index.html`](explainer/index.html) — a one-page visual version with an interactive decider bench (open it in a browser)
 
 ## Read the proofs
@@ -99,6 +101,7 @@ paradox dissolves into a gap.
 | [`YesAndBut/Turing/Beyond.lean`](YesAndBut/Turing/Beyond.lean) | Busy beavers; trial-and-error and oracle machines; their diagonal |
 | [`YesAndBut/Zeta.lean`](YesAndBut/Zeta.lean) | `ζ(0) = −1/2`, the critical line as a mirror axis |
 | [`YesAndBut/Turing/Finite.lean`](YesAndBut/Turing/Finite.lean) | Finite machines: halting is decidable, at exponential cost |
+| [`YesAndBut/Godel/Rules.lean`](YesAndBut/Godel/Rules.lean) | Which rules Gödel II needs; logic without contraction; inconsistency without explosion |
 | [`Audit.lean`](Audit.lean) | Axiom audit of every headline theorem |
 | [`experiments/ZeroIsNot.lean`](experiments/ZeroIsNot.lean) | What Lean does if you declare `Not` to be the zero operator (not part of the library: it adds an inconsistent axiom on purpose) |
 

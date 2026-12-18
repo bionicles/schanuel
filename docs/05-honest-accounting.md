@@ -6,11 +6,11 @@ repository proves from what it assumes, cites, or merely suggests.
 ## Machine-checked
 
 Every `theorem` in `YesAndBut/` is checked by Lean 4 against Mathlib. There is no `sorry`, no
-custom axiom. `Audit.lean` prints the axioms behind each of the 135 headline theorems:
+custom axiom. `Audit.lean` prints the axioms behind each of the 144 headline theorems:
 
 | Axioms used | Theorems |
 |---|---|
-| **none** | `lawvere`, `cantor_prop`, `no_inverter`, `prop_not_fixed_point_free`, `fixed_point_free_ne_const`, `lob`, `godel_second`, `godel_sentence_unprovable`, `godel_sentence_unrefutable`, `truthModel_no_diagonal`, `Untyped.every_operator_has_fixed_point`, `Untyped.no_bivalence`, `sign_neg_fixed_iff`, `Three.toSign_neg`, `Three.toSign_bijective`, `Bool.toSign_ne_zero`, `lean_not_is_arrow_into_false`, `not_ne_const_false`, `everything_follows_if_not_is_const_false`, `negation_named_zero_fixed_point_free`, `unprovable_of_implies_con` |
+| **none** | `lawvere`, `cantor_prop`, `no_inverter`, `prop_not_fixed_point_free`, `fixed_point_free_ne_const`, `lob`, `godel_second`, `godel_sentence_unprovable`, `godel_sentence_unrefutable`, `truthModel_no_diagonal`, `Untyped.every_operator_has_fixed_point`, `Untyped.no_bivalence`, `sign_neg_fixed_iff`, `Three.toSign_neg`, `Three.toSign_bijective`, `Bool.toSign_ne_zero`, `lean_not_is_arrow_into_false`, `not_ne_const_false`, `everything_follows_if_not_is_const_false`, `negation_named_zero_fixed_point_free`, `unprovable_of_implies_con`, `contraction`, `godel_second_needs_contraction`, `godel_second_of_contraction` |
 | `propext` only | the three- and four-valued tables, unique readability |
 | up to `propext`, `Classical.choice`, `Quot.sound` | everything else, including all computability results |
 

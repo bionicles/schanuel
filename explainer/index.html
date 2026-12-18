@@ -197,9 +197,9 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
       <li><span class="stamp but">BUT</span> what the alternative costs</li>
     </ul>
     <div class="stats">
-      <span><b>185</b> theorems</span>
+      <span><b>196</b> theorems</span>
       <span><b>0</b> uses of sorry</span>
-      <span><b>135</b> headline results audited for axioms</span>
+      <span><b>144</b> headline results audited for axioms</span>
       <span>Lean <b>4.37</b> with Mathlib</span>
     </div>
   </div>
@@ -432,6 +432,15 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
     </div>
 
     <div class="entry">
+      <h3>Could we just be wrong? What if the rules of logic are wrong?</h3>
+      <div class="row">
+        <div class="cell yes"><span class="stamp yes">YES</span><p>The proof uses very little: modus ponens, “a hypothesis may go unused”, “a hypothesis may be used twice”, and one self-referential sentence. No excluded middle, no axiom of choice, no “from a contradiction, anything”. Lean reports it rests on no axioms.</p><div class="thms"><span class="thm">godel_second</span><span class="thm">contraction</span></div></div>
+        <div class="cell and"><span class="stamp and">AND</span><p>Remove the right rule and the theorem does fail. Forbid using a hypothesis twice: three-valued logic then satisfies every other rule, contains a sentence equal to its own negation, is consistent, and proves its own consistency. Allow reuse again and Gödel’s theorem returns.</p><div class="thms"><span class="thm">godel_second_needs_contraction</span><span class="thm">godel_second_of_contraction</span></div></div>
+        <div class="cell but"><span class="stamp but">BUT</span><p>A logic where no lemma can be used twice cannot do ordinary arithmetic. The other exit is to let contradictions stand: a system can then be complete, mechanical and expressive, by answering both yes and no on the hard cases. Neither or both, again. Whether arithmetic itself is consistent cannot be settled from inside; what is proved is “if consistent, then incomplete”.</p><div class="thms"><span class="thm">glut_spec</span><span class="thm">everythingProvable_spec</span></div></div>
+      </div>
+    </div>
+
+    <div class="entry">
       <h3>Why can’t set theory prove the value of a big busy beaver number?</h3>
       <div class="row">
         <div class="cell yes"><span class="stamp yes">YES</span><p>The value exists. It is one specific whole number. But a 745-state machine has been built that searches the proofs of ZFC set theory and halts exactly if it finds a contradiction (cited).</p></div>
@@ -532,7 +541,7 @@ footer { padding: 30px 0 60px; border-top: 1px solid var(--rule); color: var(--m
     <div class="cols">
       <div class="note">
         <h3>Machine-checked</h3>
-        <p>Every theorem named on this page is checked by Lean 4 against Mathlib, with no sorry and no added axioms. Lawvere’s theorem, Cantor’s theorem, Löb’s theorem and Gödel’s second theorem depend on no axioms. The computability results use Lean’s three standard axioms.</p>
+        <p>Every theorem named on this page is checked by Lean 4 against Mathlib, with no sorry and no added axioms. Lawvere’s theorem, Cantor’s theorem, Löb’s theorem, Gödel’s second theorem, and the three-valued model showing it needs contraction depend on no axioms. The computability results use Lean’s three standard axioms.</p>
       </div>
       <div class="note">
         <h3>Assumed</h3>
